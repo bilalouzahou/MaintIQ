@@ -102,7 +102,7 @@ function AssetEditor({ a, done }: { a?: Asset; done: (id: string) => void }) {
       <Field name="location" label="Location" initial={a?.location} />
       <Field
         name="ratedKW"
-        label="Rated power (kW)"
+        label="Rated electrical input (kW)"
         type="number"
         initial={a?.ratedKW}
       />
@@ -189,7 +189,7 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
               ["Location", a.location],
               ["Operating status", a.status],
               ["Criticality", a.criticality],
-              ["Rated power", value(a.ratedKW, "kW")],
+              ["Rated electrical input", value(a.ratedKW, "kW")],
               [
                 "Logged hours · " + logs.length + " months",
                 value(logs.length ? sum(logs, (e) => e.hours) : null, "h"),
@@ -314,7 +314,7 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
               e.month,
               value(e.hours, "h"),
               value(e.factor),
-              value(energy(a.ratedKW, e.factor, e.hours), "kWh"),
+              value(energy(e.inputKW ?? a.ratedKW, e.factor, e.hours), "kWh"),
             ])}
           />
         </>

@@ -75,7 +75,7 @@ export function Exposure({ a }: { a: Asset }) {
   const row = d.energy.find((e) => e.assetId === a.id && e.month === month);
   return (
     <Editor
-      label="Log monthly hours"
+      label={row ? "Edit monthly log" : "Create monthly log"}
       title="Monthly operation and estimated energy"
       save={(get) => {
         const entry = EnergyRecord.parse({
@@ -84,6 +84,10 @@ export function Exposure({ a }: { a: Asset }) {
           month,
           hours: +get("hours"),
           factor: +get("factor"),
+          inputKW: get("inputKW") ? +get("inputKW") : undefined,
+          tariff: get("tariff") ? +get("tariff") : undefined,
+          source: get("source"),
+          assumptions: get("assumptions"),
           origin: "Estimated",
         });
         commit({ ...d, energy: replace(d.energy, entry) });
@@ -102,6 +106,34 @@ export function Exposure({ a }: { a: Asset }) {
         type="number"
         label="Operating hours (h)"
         initial={row?.hours}
+      />
+      <Field
+        key={"power" + month}
+        name="inputKW"
+        type="number"
+        optional
+        label={"Electrical kW · blank uses " + a.ratedKW}
+        initial={row?.inputKW}
+      />
+      <Field
+        key={"rate" + month}
+        name="tariff"
+        type="number"
+        optional
+        label="EUR/kWh · blank uses Settings"
+        initial={row?.tariff}
+      />
+      <Field
+        key={"source" + month}
+        name="source"
+        label="Source"
+        initial={row?.source ?? "Synthetic operating log"}
+      />
+      <Field
+        key={"basis" + month}
+        name="assumptions"
+        label="Assumptions"
+        initial={row?.assumptions ?? "Constant average electrical load"}
       />
       <Field
         key={"load" + month}

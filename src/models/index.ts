@@ -17,6 +17,9 @@ export const ApplicationSettings = z.object({
   dark: z.boolean(),
   tariff: quantity.max(1000),
   factor: quantity.max(1000),
+  year: z.number().int().min(1900).max(2025).default(2025),
+  region: text.default("Synthetic facility grid"),
+  basis: text.default("Illustrative constant grid mix"),
   source: text,
   risk: thresholds(25),
   fmea: thresholds(1000),
@@ -327,12 +330,31 @@ export const EnergyRecord = z.object({
   month: z.enum(months),
   hours: quantity.max(744),
   factor: load,
+  inputKW: quantity.positive().max(1e9).optional(),
+  tariff: quantity.max(1000).optional(),
+  source: text.optional(),
+  assumptions: text.optional(),
   origin,
+});
+export const Plan = z.object({
+  power: quantity.positive().max(1e9),
+  load,
+  hours: quantity.max(8760),
+  nextPower: quantity.positive().max(1e9),
+  nextHours: quantity.max(8760),
+  tariff: quantity.max(1000),
+  factor: quantity.max(1000),
+  extra: quantity.max(1e15),
+  other: quantity.max(1e15),
+  description: text,
+  assumptions: text,
+  status: z.enum(["Proposed", "Implemented", "Verified"]),
 });
 export const EfficiencyScenario = z.object({
   ...record,
   improvedLoad: load,
-  investmentEUR: quantity,
+  investmentEUR: quantity.max(1e15),
+  plan: Plan.optional(),
 });
 const list = <T extends z.ZodType<{ id: string }>>(schema: T) =>
   z
@@ -359,7 +381,10 @@ function validExposure(
     const down = orders
       .filter((o) => o.assetId === e.assetId && o.start?.startsWith(e.month))
       .reduce((n, o) => n + o.downtimeH, 0);
-    return e.hours + down <= (end.getTime() - start) / 3600000;
+    return (
+      start < end.getTime() &&
+      e.hours + down <= (end.getTime() - start) / 3600000
+    );
   });
 }
 export const Dataset = z

@@ -46,9 +46,11 @@ Alerts include latest channel exceedances, high and critical hazard scores and c
 
 ## Energy and electricity
 
-Estimated kWh = electrical kW × load fraction [0, 1] × hours. At 75 kW × 0.85 × 6,000 h the estimate is 382,500 kWh. Multiplication by €0.12/kWh gives €45,900. At 0.4 kg CO₂e/kWh the estimate is 153,000 kg CO₂e. Both rates are synthetic, fixed across the selected period. Heat exchanger ratings cover skid auxiliaries.
+Estimated kWh = electrical kW × load fraction [0, 1] × hours. At 75 kW × 0.85 × 6,000 h the estimate is 382,500 kWh. Multiplication by €0.12/kWh gives €45,900. At 0.4 kg CO₂e/kWh the estimate is 153,000 kg CO₂e. Both defaults are synthetic. Monthly tariffs can override Settings. The grid factor applies retrospectively to all historical kWh. This model estimates electricity-related indirect emissions only. Heat exchanger ratings cover skid auxiliaries.
 
-Potential savings = baseline − improved kWh at unchanged hours and rated power. Reduction = 100 × savings / positive baseline. A negative difference indicates increased use. Annual potential sums modeled opportunities only. Simple payback = investment / positive annual financial savings, so €12,000 / €10,800 per year ≈ 1.11 years. This ignores discounting, demand charges, degradation and changes in operating costs.
+Potential savings = baseline − improved kWh with independently specified electrical duties. Logged defaults weight power by hours, load by electrical capacity-hours and tariff by kWh. Missing months are excluded without extrapolation. Reduction = 100 × savings / positive baseline. A negative difference indicates increased use. Annual potential counts the highest net positive proposal per asset among those reducing energy. Implemented and verified projects are excluded. No measured savings are inferred. Simple payback = investment / positive annual financial savings, so €12,000 / €10,800 per year ≈ 1.11 years. Net savings include electricity savings plus other savings less added annual costs. Adding €200 savings and €1,000 costs to the example gives €10,000 net and 1.2 years. This ignores discounting, demand charges and degradation.
+
+Rated comparisons assume coincident design conditions. Pump hydraulic kW uses water density 1,000 kg/m³ × 9.81 m/s² × flow in m³/s × head in m / 1,000. Fan specific power divides input by m³/s. Compressor specific energy divides input by m³/h at the stated delivery basis. Compare only like pressure and volume references. Cooling COP divides thermal capacity by electrical input. Torque uses 90% of electrical watts divided by rad/s at rated rpm. Exchanger skid W/m² describes auxiliary intensity only. Check duty equivalence before interpreting changes.
 
 ## Reading the workstation
 

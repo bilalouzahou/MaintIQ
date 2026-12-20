@@ -42,6 +42,9 @@ export function Preferences() {
             tariff: Number(values.get("tariff")),
             factor: Number(values.get("factor")),
             source: values.get("source"),
+            year: Number(values.get("year")),
+            region: values.get("region"),
+            basis: values.get("basis"),
             risk: thresholds("risk"),
             fmea: thresholds("fmea"),
           });
@@ -104,6 +107,25 @@ export function Preferences() {
           <label>
             Emission factor source
             <input required name="source" defaultValue={s.source} />
+          </label>
+          <label>
+            Reference year
+            <input
+              required
+              type="number"
+              name="year"
+              min={1900}
+              max={2025}
+              defaultValue={s.year}
+            />
+          </label>
+          <label>
+            Geographic applicability
+            <input required name="region" defaultValue={s.region} />
+          </label>
+          <label>
+            Factor assumptions
+            <input required name="basis" defaultValue={s.basis} />
           </label>
         </article>
         {(["risk", "fmea"] as const).map((key) => (

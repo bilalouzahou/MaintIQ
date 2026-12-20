@@ -1,3 +1,4 @@
+import { Energy } from "../../modules/workstation/Energy";
 import { Safety } from "../../modules/workstation/Safety";
 import { Explorer } from "../../modules/workstation/Explorer";
 import { Lab } from "../../modules/workstation/Lab";
@@ -88,6 +89,7 @@ export function Shell() {
       >
         {notice && <p role="alert">{notice}</p>}
         <Routes>
+          <Route path="/energy" element={<Energy />} />
           <Route path="/safety" element={<Safety />} />
           <Route path="/assets" element={<Explorer />} />
           <Route path="/reliability" element={<Lab />} />

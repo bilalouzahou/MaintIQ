@@ -13,7 +13,8 @@ import {
 } from "../../engineering/reliability";
 import { months, asOf } from "../../app/config";
 import type { Dataset, ApplicationSettings } from "../../models";
-import { classify, energy, emissions, cost, savings } from "../../engineering";
+import { estimate, potential, resolve } from "../../engineering/sustainability";
+import { classify, emissions } from "../../engineering";
 export type Filters = {
   facility: string;
   category: string;
@@ -32,13 +33,17 @@ export function summarize(d: Dataset, s: ApplicationSettings, f: Filters) {
   const windowMonths = months.slice(-f.period);
   const report = reliability(d, assets, windowMonths);
   const { orders } = report;
-  const records = d.energy.filter(included);
+  const records = d.energy.filter(included).map((e) =>
+    estimate(
+      e,
+      assets.find((a) => a.id === e.assetId)!,
+      s,
+    ),
+  );
   const history = windowMonths.map((month) => {
     const work = orders.filter((o) => o.date.startsWith(month));
     const readings = records.filter((e) => e.month === month);
-    const kWh = sum(readings, (e) =>
-      energy(power.get(e.assetId), e.factor, e.hours)!,
-    );
+    const kWh = sum(readings, (e) => e.kWh);
     return {
       month: new Date(month + "-01T12:00Z").toLocaleString("en", {
         month: "short",
@@ -105,18 +110,9 @@ export function summarize(d: Dataset, s: ApplicationSettings, f: Filters) {
       alerts.some((r) => r.assetId === a.id) ||
       tasks.some((t) => t.assetId === a.id && t.due < asOf),
   );
-  const annual = sum(d.scenarios.filter(included), (scenario) =>
-    sum(
-      records.filter((e) => e.assetId === scenario.assetId),
-      (e) => {
-        const kw = power.get(e.assetId);
-        return savings(
-          energy(kw, e.factor, e.hours),
-          energy(kw, scenario.improvedLoad, e.hours),
-        )!;
-      },
-    ),
-  );
+  const annual = potential(
+    d.scenarios.filter(included).map((row) => resolve(d, s, row)),
+  ).kWh;
   return {
     assets,
     history,
@@ -138,6 +134,9 @@ export function summarize(d: Dataset, s: ApplicationSettings, f: Filters) {
     mttr: report.mttr,
     total,
     carbon: emissions(total, s.factor),
-    cost: cost(total, s.tariff),
+    cost: sum(
+      records.filter((e) => windowMonths.includes(e.month)),
+      (e) => e.eur,
+    ),
   };
 }

@@ -19,3 +19,7 @@ The reference installation includes equipment from several facilities. Dimming m
 ## Phase 3
 
 Version 4 retains version 3 editable records and preferences, replacing only the seven previously read-only safety and FMEA tables. Version 2 carries preferences forward. The safety seed extends the asset inventory in src/data/safety.ts. Safety and FMEA reuse workstation editors and the single validated store commit. An assessment saves controls and both ratings together. A failure analysis and its recommendation also save or delete together. The engineering/safety module derives inspection outcomes, deadlines, active risk, RPN and overview metrics on demand.
+
+## Phase 4
+
+Energy and Scenarios reuse workstation controls and the existing monthly exposure editor. The sustainability module calculates estimates, group totals, design points, annual comparisons and portfolio potential. Operations Center shares the same estimate and proposal selection functions. Saved scenarios use the existing validated store. No new service or storage key is required.

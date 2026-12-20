@@ -38,13 +38,7 @@ export const workspaces: Workspace[] = [
     path: "/energy",
     title: "Energy & Environment",
     icon: Zap,
-    topics: [
-      "Equipment consumption",
-      "Electricity costs",
-      "Estimated carbon emissions",
-      "Efficiency scenarios",
-      "Investment payback",
-    ],
+    topics: [],
   },
   {
     path: "/studio",
