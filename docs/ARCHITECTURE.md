@@ -1,0 +1,17 @@
+# Architecture
+
+- `src/app` defines central defaults, calendar and grouped route metadata. Hash routing supports local navigation without server rewrites.
+- `src/components` contains the responsive shell, chart primitives and a locally maintained Button with Radix Slot and class variance support.
+- `src/models` derives TypeScript types from runtime Zod schemas.
+- `src/data` builds deterministic records. The same seed powers initialization and confirmed reset.
+- `src/store` reads a versioned JSON envelope under the industrialops key. Invalid JSON, incompatible versions or rejected relationships trigger reseeding with a visible warning. A failed write leaves state usable in memory. Reset preserves preferences. No cross-tab synchronization is provided.
+- `src/engineering` contains UI-independent scalar functions. The dashboard summary module joins and filters records before aggregation. Settings changes rebuild the summary on render.
+- `src/tests` contains Vitest suites. Run all checks from the repository root.
+
+The npm override selects Rollup's WebAssembly implementation because Windows Application Control rejected the native binary on the development machine. Vite groups chart, validation and framework dependencies separately. Fonts are bundled locally.
+
+## Workstation revision
+
+The seven workspace definitions in `src/app/navigation.ts` drive the rail and routes. Operations Center retains the dashboard module directory. Dashboard owns the filter scope and independent inspection selection. Schematic binds seven drawing positions to stored asset identifiers. Inspector renders the selected asset and its measurement history. Logs combines completed work orders, inspections and incident records in reverse date order. Trends reuses the original Recharts components.
+
+The reference installation includes equipment from several facilities. Dimming maintains the drawing context when a filter excludes a station. Other equipment remains selectable from a disclosure underneath the diagram. The reservoir is illustrative and carries no asset status. The revision uses the existing version 2 storage envelope unchanged.
