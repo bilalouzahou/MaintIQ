@@ -55,3 +55,25 @@ Potential savings = baseline − improved kWh at unchanged hours and rated power
 Equipment filters restrict the aggregation scope. Selecting a symbol or event only changes the inspector. Trends uses the same scope as System view. An alert counts one qualifying channel, hazard or FMEA record, so a single asset can have several alerts. Critical assets use stored equipment condition independently of risk priority. The event log includes both incidents and near misses. The incident indicator excludes near misses.
 
 The strip scales 1,000 kWh to 1 MWh and 1,000,000 kWh to 1 GWh. Emissions above the tonne boundary use 1 t = 1,000 kg. Hover for baseline units. The inspector plots dated simulated observations without inferring intermediate measurements or actual flow.
+
+## Phase 3 scoring and verification
+
+Use integer ordinal ratings. These demonstration rankings establish neither legal compliance nor certified acceptability. An ordinal score difference cannot quantify accident probability. Consider consequences and exposure separately.
+
+| FMEA rating | Severity | Occurrence | Detection before effect |
+|---|---|---|---|
+| 1–2 | Negligible disruption | Exceptional | Almost certain |
+| 3–4 | Minor degradation | Uncommon | Likely |
+| 5–6 | Reduced service | Occasional | Moderate |
+| 7–8 | Service loss | Repeated | Unlikely |
+| 9–10 | Severe to catastrophic | Frequent to persistent | Remote to undetectable |
+
+Within each band choose the higher number for worse conditions and justify the choice. Rank severity 9–10 first even at low RPN. Operations flags critical current RPN and high or critical current matrix risk. Use initial RPN until action verification or closure. Use initial matrix risk until all measures and the assessment are verified. Overview residual counts include proposals. Settings cutoffs are inclusive.
+
+Likelihood 1 through 5 means rare, unlikely, possible, likely and almost certain. Severity progresses from minor impact through first aid, medical treatment, permanent injury and fatality. Consider elimination, substitution, engineering, administrative measures and PPE in that order. Document evidence separately from effectiveness.
+
+LAT-001 starts with a reachable chuck during run-down despite a partial guard. HZ-5 scores 4 × 5 = 20. CA-5 records an interlocked guard on June 30 and SI-5 records a simulated July 8 check. Restricted access changes likelihood to 1. Potential fatal entanglement remains credible if contact occurs, so severity remains 5 and residual risk is 5. This synthetic arrangement has no professional certification or machinery standards validation.
+
+PMP-001 links coupling faults and elevated vibration to possible bearing degradation. FM-0 starts at 9 × 7 × 5 = 315. After WO-21 the illustrative review lowers occurrence to 3, giving 135. Detection stays at 5. HZ-0 separately considers unexpected motion during service. Drive isolation and stored pressure checks in SI-0 support 4 × 5 = 20 to 2 × 5 = 10. Neither comparison proves causation.
+
+Compliance pools compliant checks divided by compliant plus non-compliant checks, multiplied by 100. Completion counts all outcomes except unassessed over all items. Two compliant, one failed, one inapplicable and one unassessed give 66.67% compliance and 80% completion. Empty denominators are unavailable. A fully recorded inspection can still fail. Actions without completion are pending and overdue only if due before 2025-12-31. Implementation requires a date and evidence. Verified and closed statuses require effectiveness review.

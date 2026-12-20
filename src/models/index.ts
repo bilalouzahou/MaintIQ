@@ -161,39 +161,167 @@ export const FailureRecord = z.object({
   orderId: id.optional(),
   cause: text,
 });
-export const FMEARecord = z.object({
-  ...record,
-  mode: text,
+
+const ratings = {
   severity: fmeaScale,
   occurrence: fmeaScale,
   detection: fmeaScale,
+};
+export const FMEARecord = z.object({
+  ...record,
+  ...ratings,
+  revised: z.object(ratings),
+  function: text,
+  mode: text,
+  cause: text,
+  local: text,
+  system: text,
+  prevention: text,
+  detectionControl: text,
+  justification: text,
 });
-export const Hazard = z.object({ ...record, description: text });
+const scoped = { id, assetId: z.string() };
+export const categories = [
+  "Mechanical",
+  "Electrical",
+  "Thermal",
+  "Chemical",
+  "Ergonomic",
+  "Fire",
+  "Pressure-related",
+  "Environmental",
+] as const;
+export const hierarchy = [
+  "Elimination",
+  "Substitution",
+  "Engineering controls",
+  "Administrative controls",
+  "Personal protective equipment",
+] as const;
+export const Hazard = z
+  .object({
+    ...scoped,
+    facilityId: id,
+    location: text,
+    category: z.enum(categories),
+    description: text,
+    scenario: text,
+    personnel: text,
+    consequences: text,
+    owner: text,
+    date: historical,
+    review: date,
+    status: z.enum(["Under review", "Proposed", "Verified"]),
+  })
+  .refine((h) => h.review >= h.date, "Review must follow assessment");
+const pair = { likelihood: riskScale, severity: riskScale };
 export const RiskAssessment = z.object({
-  ...record,
+  ...scoped,
   hazardId: id,
-  likelihood: riskScale,
-  severity: riskScale,
+  ...pair,
+  residual: z.object(pair),
+  justification: text,
 });
-export const ControlMeasure = z.object({
-  ...record,
-  hazardId: id,
-  control: text,
-});
-export const Incident = z.object({
-  ...event,
-  hazardId: id,
-  nearMiss: z.boolean(),
-  open: z.boolean(),
-});
-export const SafetyInspection = z.object({ ...event, passed: z.boolean() });
-export const CorrectiveAction = z.object({
-  ...record,
-  hazardId: id,
-  action: text,
+const evidence = {
+  owner: text,
   due: date,
-  completed: z.boolean(),
+  evidence: z.string().trim(),
+  verification: z.string().trim(),
+};
+export const ControlMeasure = z
+  .object({
+    ...scoped,
+    ...evidence,
+    hazardId: id,
+    control: text,
+    level: z.enum(hierarchy),
+    stage: z.enum(["Existing", "Additional"]),
+    status: z.enum(["Proposed", "Implemented", "Verified"]),
+  })
+  .refine(
+    (c) =>
+      (c.stage !== "Existing" || c.status !== "Proposed") &&
+      (c.status === "Proposed" || !!c.evidence) &&
+      (c.status !== "Verified" || !!c.verification),
+    "Existing controls require implementation, implemented controls need evidence and verified controls need a review",
+  );
+const uniqueRows = (rows: { id: string }[]) =>
+  new Set(rows.map((r) => r.id)).size === rows.length;
+export const Incident = z
+  .object({
+    ...record,
+    date: historical,
+    location: text,
+    nearMiss: z.boolean(),
+    description: text,
+    actual: text,
+    potential: text,
+    immediate: text,
+    investigator: text,
+    status: z.enum(["Reported", "Investigating", "Closed"]),
+    factors: text,
+    whys: z
+      .array(
+        z.object({
+          id,
+          question: text,
+          answer: text,
+          evidence: text,
+          cause: z.string().trim(),
+        }),
+      )
+      .refine(uniqueRows),
+  })
+  .refine(
+    (i) => i.status !== "Closed" || i.whys.some((w) => w.cause),
+    "Identify a cause before closing",
+  );
+export const outcomes = [
+  "Compliant",
+  "Non-compliant",
+  "Not applicable",
+  "Not assessed",
+] as const;
+export const SafetyInspection = z.object({
+  ...record,
+  date: historical,
+  items: z
+    .array(z.object({ id, label: text, result: z.enum(outcomes) }))
+    .min(1)
+    .refine(uniqueRows),
 });
+export const statuses = [
+  "Open",
+  "Planned",
+  "In progress",
+  "Implemented",
+  "Verified",
+  "Closed",
+] as const;
+export const CorrectiveAction = z
+  .object({
+    ...scoped,
+    ...evidence,
+    source: z.enum(["hazards", "fmea", "failures", "incidents", "inspections"]),
+    sourceId: id,
+    itemId: id.optional(),
+    action: text,
+    type: assignment.type,
+    priority: assignment.priority,
+    date: historical,
+    completion: historical.optional(),
+    status: z.enum(statuses),
+  })
+  .refine(
+    (a) =>
+      a.due >= a.date &&
+      (!a.completion || a.completion >= a.date) &&
+      (["Implemented", "Verified", "Closed"].includes(a.status)
+        ? !!a.completion && !!a.evidence
+        : !a.completion) &&
+      (!["Verified", "Closed"].includes(a.status) || !!a.verification),
+    "Check deadline and completion dates. Implementation needs completion and evidence. Verification or closure requires effectiveness review.",
+  );
 export const EnergyRecord = z.object({
   ...record,
   month: z.enum(months),
@@ -287,18 +415,19 @@ export const Dataset = z
       Object.values(tables).every((rows) =>
         rows.every(
           (row) =>
-            assets.some(
-              (a) =>
-                a.id === row.assetId &&
-                a.installed <=
-                  ("timestamp" in row
-                    ? row.timestamp.slice(0, 10)
-                    : "date" in row
-                      ? row.date
-                      : "month" in row
-                        ? row.month + "-31"
-                        : asOf),
-            ) &&
+            (!row.assetId ||
+              assets.some(
+                (a) =>
+                  a.id === row.assetId &&
+                  a.installed <=
+                    ("timestamp" in row
+                      ? row.timestamp.slice(0, 10)
+                      : "date" in row
+                        ? row.date
+                        : "month" in row
+                          ? row.month + "-31"
+                          : asOf),
+              )) &&
             (!("hazardId" in row) ||
               tables.hazards.some(
                 (h) => h.id === row.hazardId && h.assetId === row.assetId,
@@ -317,6 +446,52 @@ export const Dataset = z
           ),
       ),
     "Check equipment, installation dates, unique observations and linked records",
+  )
+  .refine(
+    (d) =>
+      d.hazards.every((h) => {
+        const controls = d.controls.filter((c) => c.hazardId === h.id);
+        return (
+          d.facilities.some((f) => f.id === h.facilityId) &&
+          d.risks.filter((r) => r.hazardId === h.id).length === 1 &&
+          controls.some((c) => c.stage === "Existing") &&
+          (h.status !== "Verified" ||
+            controls.every((c) => c.status === "Verified"))
+        );
+      }),
+    "Each hazard needs a facility, assessment and existing control. Verify all controls before accepting residual scores.",
+  )
+  .refine(
+    (d) =>
+      d.fmea.every(
+        (f) =>
+          d.actions.filter((a) => a.source === "fmea" && a.sourceId === f.id)
+            .length === 1,
+      ) &&
+      d.actions.every((a) => {
+        const parent = d[a.source].find((r) => r.id === a.sourceId);
+        if (
+          !parent ||
+          parent.assetId !== a.assetId ||
+          ("date" in parent && parent.date > a.date)
+        )
+          return false;
+        if ("items" in parent)
+          return parent.items.some(
+            (i) => i.id === a.itemId && i.result === "Non-compliant",
+          );
+        if ("whys" in parent)
+          return parent.whys.some((w) => w.id === a.itemId && w.cause);
+        return !a.itemId;
+      }) &&
+      uniqueLinks(
+        d.actions.map((a) =>
+          a.itemId
+            ? JSON.stringify([a.source, a.sourceId, a.itemId, a.type])
+            : undefined,
+        ),
+      ),
+    "Check action source, date and equipment. Keep linked findings and causes. Only one action per type per finding.",
   )
   .refine(
     (d) => validExposure(d.assets, d.energy, d.orders),

@@ -1,3 +1,4 @@
+import { compliance } from "../../engineering/safety";
 import { useState } from "react";
 import { Activity, TriangleAlert, Wrench, Crosshair } from "lucide-react";
 import {
@@ -164,6 +165,22 @@ export function Inspector({
           </div>
         ))}
         {!risks.length && "No assessed hazards"}
+        {d.inspections
+          .filter((i) => i.assetId === asset.id)
+          .flatMap((i) =>
+            compliance(i.items).failed.map((x) => (
+              <p key={i.id + x.id} data-state="High">
+                {i.id} · Failed · {x.label}
+              </p>
+            )),
+          )}
+        {d.actions
+          .filter((a) => a.assetId === asset.id)
+          .map((a) => (
+            <p key={a.id}>
+              {a.id} · {a.action} · {a.status}
+            </p>
+          ))}
       </section>
     </article>
   );

@@ -32,14 +32,7 @@ export const workspaces: Workspace[] = [
     path: "/safety",
     title: "Safety & Risk",
     icon: ShieldCheck,
-    topics: [
-      "Hazard register",
-      "5 × 5 risk matrix",
-      "Hierarchy of controls",
-      "Incident and near-miss investigation",
-      "Safety inspections",
-      "Corrective actions",
-    ],
+    topics: [],
   },
   {
     path: "/energy",

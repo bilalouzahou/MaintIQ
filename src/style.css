@@ -830,3 +830,31 @@
     }
   }
 }
+
+.risk-grid {
+  display: grid;
+  grid-template-columns: 1.5em repeat(5, 1fr);
+  gap: 4px;
+  text-align: center;
+  align-items: center;
+}
+[data-band] {
+  background: color-mix(in srgb, var(--band) 22%, var(--panel));
+  border: 1px solid var(--band);
+  border-radius: 4px;
+}
+.risk-grid button {
+  min-height: 40px;
+}
+[data-band="Low"] {
+  --band: var(--green);
+}
+[data-band="Moderate"] {
+  --band: var(--air);
+}
+[data-band="High"] {
+  --band: var(--amber);
+}
+[data-band="Critical"] {
+  --band: var(--red);
+}

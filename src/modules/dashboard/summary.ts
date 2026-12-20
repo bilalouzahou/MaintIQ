@@ -1,3 +1,9 @@
+import {
+  activeRisk,
+  verified,
+  recommendation,
+  priority,
+} from "../../engineering/safety";
 import { metrics } from "../../models";
 import {
   reliability,
@@ -7,15 +13,7 @@ import {
 } from "../../engineering/reliability";
 import { months, asOf } from "../../app/config";
 import type { Dataset, ApplicationSettings } from "../../models";
-import {
-  risk,
-  rpn,
-  classify,
-  energy,
-  emissions,
-  cost,
-  savings,
-} from "../../engineering";
+import { classify, energy, emissions, cost, savings } from "../../engineering";
 export type Filters = {
   facility: string;
   category: string;
@@ -55,10 +53,18 @@ export function summarize(d: Dataset, s: ApplicationSettings, f: Filters) {
     };
   });
   const total = sum(history, (h) => h.raw);
-  const risks = d.risks.filter(included).map((r) => ({
-    ...r,
-    level: classify(risk(r.likelihood, r.severity)!, s.risk),
-  }));
+  const site = (id: string) =>
+    !f.category &&
+    !f.equipment &&
+    d.hazards.some(
+      (h) => h.id === id && (!f.facility || h.facilityId === f.facility),
+    );
+  const risks = d.risks
+    .filter((r) => included(r) || (!r.assetId && site(r.hazardId)))
+    .map((r) => ({
+      ...r,
+      level: classify(activeRisk(d, r), s.risk),
+    }));
   const severe = risks.filter(
     (r) => r.level === "Critical" || r.level === "High",
   );
@@ -66,8 +72,10 @@ export function summarize(d: Dataset, s: ApplicationSettings, f: Filters) {
     .filter(included)
     .filter(
       (r) =>
-        classify(rpn(r.severity, r.occurrence, r.detection)!, s.fmea) ===
-        "Critical",
+        classify(
+          priority(verified(recommendation(d, r)) ? r.revised : r),
+          s.fmea,
+        ) === "Critical",
     );
   const alerts = [
     ...assets.flatMap((a) =>
@@ -119,9 +127,12 @@ export function summarize(d: Dataset, s: ApplicationSettings, f: Filters) {
     annual,
     upcoming: tasks.filter((t) => t.due >= asOf),
     overdue: tasks.filter(overdue),
-    open: d.incidents.filter(included).filter((i) => i.open && !i.nearMiss)
-      .length,
-    pending: d.actions.filter(included).filter((a) => !a.completed).length,
+    open: d.incidents
+      .filter(included)
+      .filter((i) => i.status !== "Closed" && !i.nearMiss).length,
+    pending: d.actions
+      .filter((a) => included(a) || (!a.assetId && site(a.sourceId)))
+      .filter((a) => !a.completion).length,
     availability: report.availability,
     mtbf: report.mtbf,
     mttr: report.mttr,

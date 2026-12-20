@@ -1,3 +1,4 @@
+import { addSafety } from "./safety";
 import { months } from "../app/config";
 import { defaultLimits, Dataset, type Asset } from "../models";
 
@@ -104,16 +105,6 @@ export function seed(): Dataset {
             : "Operational",
       condition: critical ? "Critical" : watch ? "Watch" : "Normal",
     });
-    const hazardId = "HZ-" + i;
-    data.hazards.push({ id: hazardId, assetId, description });
-    data.risks.push({
-      id: "RA-" + i,
-      assetId,
-      hazardId,
-      likelihood: critical ? 4 : watch ? 3 : 1 + (i % 3),
-      severity: critical ? 5 : watch ? 4 : 2 + (i % 2),
-    });
-    data.controls.push({ id: "CM-" + i, assetId, hazardId, control });
     const due =
       i % 6 === 0
         ? "2025-12-" + (15 + (i % 15))
@@ -130,39 +121,7 @@ export function seed(): Dataset {
       intervalDays: 90,
       completed: false,
     });
-    data.actions.push({
-      id: "CA-" + i,
-      assetId,
-      hazardId,
-      action: control,
-      due,
-      completed: !critical && i % 3 !== 0,
-    });
-    if (i % 2 === 0)
-      data.incidents.push({
-        id: "IN-" + i,
-        assetId,
-        hazardId,
-        date: months[(i * 5 + 11) % 12] + "-12",
-        nearMiss: i % 4 === 2,
-        open: i % 6 === 0,
-      });
-    if (i < 15)
-      data.inspections.push({
-        id: "SI-" + i,
-        assetId,
-        date: months[i % 12] + "-08",
-        passed: !critical,
-      });
-    if (critical || watch)
-      data.fmea.push({
-        id: "FM-" + i,
-        assetId,
-        mode,
-        severity: critical ? 9 : 6,
-        occurrence: critical ? 7 : 4,
-        detection: 5,
-      });
+    addSafety(data, data.assets[i], i, mode, description, control, due, watch);
     if ([0, 10, 16].includes(i))
       data.scenarios.push({
         id: "ES-" + i,

@@ -1,11 +1,11 @@
 import { create } from "zustand";
 import { z } from "zod";
-import { Dataset, ApplicationSettings } from "../models";
+import { Dataset, ApplicationSettings, Asset } from "../models";
 import { seed } from "../data/demo";
 import { defaults } from "../app/config";
 const key = "industrialops";
 const schema = z.object({
-  version: z.literal(3),
+  version: z.literal(4),
   data: Dataset,
   settings: ApplicationSettings,
 });
@@ -18,18 +18,54 @@ function initialize(): State {
       const saved = JSON.parse(raw);
       if (saved?.version === 2)
         return {
-          version: 3,
+          version: 4,
           data: seed(),
           settings: ApplicationSettings.parse(saved.settings),
-          notice: "Phase 2 demonstration records loaded. Preferences retained.",
+          notice: "Phase 3 demonstration records loaded. Preferences retained.",
         };
+      if (saved?.version === 3) {
+        const {
+          hazards,
+          risks,
+          controls,
+          actions,
+          incidents,
+          inspections,
+          fmea,
+        } = seed();
+        const assets = z.array(Asset).parse(saved.data.assets);
+        for (const row of [...hazards, ...incidents]) {
+          const asset = assets.find((a) => a.id === row.assetId);
+          if (asset) {
+            row.location = asset.location;
+            if ("facilityId" in row) row.facilityId = asset.facilityId;
+          }
+        }
+        return {
+          ...schema.parse({
+            ...saved,
+            version: 4,
+            data: {
+              ...saved.data,
+              hazards,
+              risks,
+              controls,
+              actions,
+              incidents,
+              inspections,
+              fmea,
+            },
+          }),
+          notice: "Phase 3 loaded. Phase 2 edits and preferences retained.",
+        };
+      }
       return { ...schema.parse(saved), notice };
     }
   } catch {
     notice =
       "Saved state unavailable or invalid. Restored demonstration defaults.";
   }
-  return { version: 3, data: seed(), settings: defaults, notice };
+  return { version: 4, data: seed(), settings: defaults, notice };
 }
 export const useStore = create<State>(initialize);
 function save() {

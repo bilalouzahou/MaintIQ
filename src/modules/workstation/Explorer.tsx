@@ -1,8 +1,9 @@
+import { compliance, score, priority } from "../../engineering/safety";
 import { useState } from "react";
 import { defaultLimits, Asset, specs } from "../../models";
 import { asOf } from "../../app/config";
 import { useStore, commit } from "../../store";
-import { energy, rpn } from "../../engineering";
+import { energy, classify } from "../../engineering";
 import { sum, reliability } from "../../engineering/reliability";
 import { months } from "../../app/config";
 import {
@@ -130,6 +131,7 @@ function AssetEditor({ a, done }: { a?: Asset; done: (id: string) => void }) {
 function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
   const d = useStore((s) => s.data);
   const [tab, set] = useState(0);
+  const limits = useStore((s) => s.settings.risk);
   const matches = (r: { assetId: string }) => r.assetId === a.id;
   const linked = Object.values(d).some((rows) =>
     rows.some((r) => "assetId" in r && matches(r)),
@@ -255,12 +257,29 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
         <>
           <h2>Hazards</h2>
           <Grid
-            headers={["ID", "Description"]}
-            rows={d.hazards.filter(matches).map((h) => [h.id, h.description])}
+            headers={["ID", "Description", "Initial", "Residual", "Assessment"]}
+            rows={d.hazards.filter(matches).map((h) => {
+              const r = d.risks.find((r) => r.hazardId === h.id)!;
+              return [
+                h.id,
+                h.description,
+                ...[r, r.residual].map(
+                  (p) => score(p) + " · " + classify(score(p), limits),
+                ),
+                h.status,
+              ];
+            })}
           />
           <h2>FMEA</h2>
           <Grid
-            headers={["Mode", "Severity", "Occurrence", "Detection", "RPN"]}
+            headers={[
+              "Mode",
+              "Severity",
+              "Occurrence",
+              "Detection",
+              "Initial RPN",
+              "Residual RPN",
+            ]}
             rows={d.fmea
               .filter(matches)
               .map((f) => [
@@ -268,8 +287,25 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
                 f.severity,
                 f.occurrence,
                 f.detection,
-                rpn(f.severity, f.occurrence, f.detection),
+                priority(f),
+                priority(f.revised),
               ])}
+          />
+          <h2>Failed inspection items</h2>
+          <Grid
+            headers={["Inspection", "Date", "Finding"]}
+            rows={d.inspections
+              .filter(matches)
+              .flatMap((i) =>
+                compliance(i.items).failed.map((x) => [i.id, i.date, x.label]),
+              )}
+          />
+          <h2>Corrective and preventive actions</h2>
+          <Grid
+            headers={["Source", "Action", "Status"]}
+            rows={d.actions
+              .filter(matches)
+              .map((x) => [x.sourceId, x.action, x.status])}
           />
           <h2>Estimated consumption</h2>
           <Grid

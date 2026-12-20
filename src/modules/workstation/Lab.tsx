@@ -1,3 +1,5 @@
+import { Linked } from "./Actions";
+import { Fmea } from "./Fmea";
 import {
   ResponsiveContainer,
   BarChart,
@@ -251,7 +253,15 @@ function Failures({
       <article>
         <h2>Failure history</h2>
         <Grid
-          headers={["Date", "Asset", "Failure", "Cause", "Order", "Action"]}
+          headers={[
+            "Date",
+            "Asset",
+            "Failure",
+            "Cause",
+            "Order",
+            "Edit",
+            "Corrective actions",
+          ]}
           rows={filtered
             .sort((a, b) => b.date.localeCompare(a.date))
             .map((f) => [
@@ -261,6 +271,14 @@ function Failures({
               f.cause,
               f.orderId ?? "Unlinked",
               <FailureEditor key={f.id} row={f} asset={f.assetId} />,
+              <Linked
+                link={{
+                  source: "failures",
+                  sourceId: f.id,
+                  assetId: f.assetId,
+                }}
+                description={"Investigate " + f.cause}
+              />,
             ])}
         />
       </article>
@@ -290,6 +308,7 @@ export function Lab() {
           "Failure analysis",
           "Maintenance planning",
           "Work orders",
+          "FMEA / AMDEC",
         ]}
       />
       <div className="toolbar">
@@ -324,7 +343,9 @@ export function Lab() {
           />
         )}
       </div>
-      {tab === 0 ? (
+      {tab === 4 ? (
+        <Fmea assets={assets} />
+      ) : tab === 0 ? (
         <Analysis assets={assets} period={period} report={report} />
       ) : tab === 1 ? (
         <Failures

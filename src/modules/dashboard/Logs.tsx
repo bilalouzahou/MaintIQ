@@ -1,3 +1,4 @@
+import { compliance } from "../../engineering/safety";
 import { ListTree, CalendarClock, TriangleAlert } from "lucide-react";
 import { useStore } from "../../store";
 import type { Result } from "./Inspector";
@@ -26,17 +27,30 @@ export function Logs({
                 "Cause unavailable"),
         level: o.type === "Preventive" ? "Normal" : "Watch",
       })),
-    ...d.inspections.map((i) => ({
-      ...i,
-      message: i.passed ? "Inspection passed" : "Inspection failed",
-      level: i.passed ? "Normal" : "Critical",
-    })),
+    ...d.inspections.map((i) => {
+      const c = compliance(i.items);
+      return {
+        ...i,
+        message: c.failed.length
+          ? "Inspection failed"
+          : !c.complete
+            ? "Inspection incomplete"
+            : c.assessed
+              ? "Inspection passed"
+              : "No applicable checks",
+        level: c.failed.length
+          ? "Critical"
+          : c.complete && c.assessed
+            ? "Normal"
+            : "Watch",
+      };
+    }),
     ...d.incidents.map((i) => ({
       ...i,
       message:
         (i.nearMiss ? "Near miss" : "Incident") +
-        (i.open ? " · Open" : " · Closed"),
-      level: i.open ? "Critical" : "Watch",
+        (i.status !== "Closed" ? " · Open" : " · Closed"),
+      level: i.status !== "Closed" ? "Critical" : "Watch",
     })),
   ]
     .filter(
@@ -72,9 +86,13 @@ export function Logs({
         </h2>
         <div>
           {r.alerts.map((a, i) => (
-            <button key={i} onClick={() => choose(a.assetId)}>
+            <button
+              key={i}
+              disabled={!a.assetId}
+              onClick={() => choose(a.assetId)}
+            >
               <i data-state={a.level} />
-              <span className="asset-id">{a.assetId}</span>
+              <span className="asset-id">{a.assetId || "Site"}</span>
               {a.message}
               <small data-state={a.level}>{a.level}</small>
             </button>
