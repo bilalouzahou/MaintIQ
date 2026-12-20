@@ -1,3 +1,5 @@
+import { Explorer } from "../../modules/workstation/Explorer";
+import { Lab } from "../../modules/workstation/Lab";
 import {
   NavLink,
   Routes,
@@ -85,6 +87,8 @@ export function Shell() {
       >
         {notice && <p role="alert">{notice}</p>}
         <Routes>
+          <Route path="/assets" element={<Explorer />} />
+          <Route path="/reliability" element={<Lab />} />
           <Route path="/" element={<Dashboard />} />
           <Route
             path="/settings"

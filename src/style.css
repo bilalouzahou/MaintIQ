@@ -713,3 +713,120 @@
     }
   }
 }
+
+@layer base {
+  .desk article {
+    padding: 14px;
+    margin-block: 12px;
+  }
+  .desk h2 {
+    height: auto;
+    padding: 5px 0 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .desk p {
+    color: var(--muted);
+    margin: 10px 0;
+    max-width: 95ch;
+  }
+  .desk .registry {
+    display: grid;
+    grid-template-columns: minmax(215px, 24%) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .desk .station {
+    display: block;
+    text-align: left;
+    width: 100%;
+    padding: 10px 5px;
+    border-bottom: 1px solid var(--line);
+  }
+  .desk .station[aria-pressed="true"] {
+    background: var(--water);
+    box-shadow: inset 2px 0 var(--accent);
+  }
+  .desk table {
+    width: 100%;
+    text-align: left;
+    font-size: var(--label-size);
+  }
+  .desk th,
+  .desk td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    max-width: 38ch;
+    overflow-wrap: anywhere;
+    min-width: 9ch;
+  }
+  .desk th,
+  .desk summary {
+    color: var(--muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .desk summary {
+    white-space: normal;
+  }
+  .desk .overflow-auto {
+    max-height: 60vh;
+    margin-block: 10px;
+  }
+  .desk th {
+    position: sticky;
+    top: 0;
+    background: var(--canvas);
+  }
+  .desk td button,
+  .desk td .asset-id {
+    white-space: nowrap;
+  }
+  .desk progress {
+    accent-color: var(--accent);
+    width: 110px;
+    height: 10px;
+  }
+  .desk dialog {
+    width: min(620px, 92vw);
+    max-width: 92vw;
+    max-height: 90vh;
+    white-space: normal;
+  }
+  .desk .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: 12px;
+    margin-block: 16px;
+  }
+  .fields input,
+  .fields select {
+    margin-top: 4px;
+    width: 100%;
+  }
+  .fields label {
+    font-size: var(--label-size);
+    min-width: 0;
+  }
+  .desk [role="alert"] {
+    color: var(--red);
+  }
+  .desk .strip {
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  }
+  .desk .strip b {
+    overflow: auto;
+  }
+  .desk .toolbar select {
+    padding-left: 9px;
+  }
+  @media (max-width: 800px) {
+    .desk .registry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .desk .registry > article:first-child {
+      max-height: 210px;
+      overflow: auto;
+    }
+  }
+}

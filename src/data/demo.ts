@@ -1,7 +1,7 @@
 import { months } from "../app/config";
-import { Dataset } from "../models";
+import { defaultLimits, Dataset, type Asset } from "../models";
 
-const inventory: [string, string, string, number][] = [
+const inventory: [string, string, Asset["category"], number][] = [
   ["PMP-001", "Primary cooling pump", "Pump", 75],
   ["PMP-002", "Return water pump", "Pump", 45],
   ["FAN-001", "Supply air fan", "Ventilation", 22],
@@ -79,6 +79,21 @@ export function seed(): Dataset {
       id: assetId,
       name,
       category,
+      manufacturer: "Demo Works",
+      model: "Series " + (100 + i),
+      installed: "2019-03-01",
+      location: "Bay " + (i + 1),
+      criticality: critical ? "Critical" : watch ? "High" : "Medium",
+      values: {
+        Pump: [ratedKW * 4, 55, 1480],
+        Motor: [400, Math.round(ratedKW * 1.8), 1470],
+        Compressor: [8, ratedKW * 0.15],
+        Cooling: [ratedKW * 3],
+        Ventilation: [ratedKW * 1500],
+        "Heat exchanger": [42],
+        "Rotating machinery": [1800],
+      }[category],
+      limits: defaultLimits(ratedKW),
       ratedKW,
       facilityId: "F" + Math.floor(i / 5),
       status:
@@ -108,6 +123,11 @@ export function seed(): Dataset {
       assetId,
       due,
       task: control,
+      type: "Preventive",
+      technician: "Team A",
+      priority: critical ? "High" : "Medium",
+      durationH: 2,
+      intervalDays: 90,
       completed: false,
     });
     data.actions.push({
@@ -159,7 +179,7 @@ export function seed(): Dataset {
         id: assetId + month,
         assetId,
         month,
-        hours,
+        hours: i === 0 ? 450 : hours,
         factor: i === 10 ? 0.87 : 0.68 + (i % 5) * 0.04,
         origin: "Estimated",
       });
@@ -168,8 +188,18 @@ export function seed(): Dataset {
         assetId,
         timestamp: month + "-05T10:00:00Z",
         origin: "Simulated",
+        powerKW: ratedKW * (i === 10 ? 0.87 : 0.68 + (i % 5) * 0.04),
+        pressureBar:
+          category === "Compressor"
+            ? 7.5
+            : category === "Pump"
+              ? 4.8
+              : undefined,
         temperatureC: 42 + i + (m % 4),
-        vibrationMmS: i === 0 ? 3 + m * 0.55 : 1 + (i % 5) * 0.6,
+        vibrationMmS:
+          i === 0
+            ? [6, 7, 8, 9, 8, 10, 3, 2, 3, 2, 3, 2][m]
+            : 1 + (i % 5) * 0.6,
       });
     });
   });
@@ -177,16 +207,37 @@ export function seed(): Dataset {
     const corrective = n < 30;
     const assetId = inventory[n < 20 ? n : n < 23 ? 0 : (n * 7) % 20][0];
     const date =
-      months[(n * 7 + Math.floor(n / 4)) % 12] + "-" + (10 + (n % 17));
+      n === 0
+        ? "2025-01-10"
+        : n === 20
+          ? "2025-03-12"
+          : n === 21
+            ? "2025-06-30"
+            : n === 22
+              ? "2025-10-10"
+              : months[(n * 7 + Math.floor(n / 4)) % 12] +
+                "-" +
+                (10 + (n % 17));
     const id = "WO-" + n,
-      repairH = corrective ? 2 + (n % 8) : 0;
+      repairH =
+        n === 22 ? 2 : assetId === "PMP-001" ? 6 : corrective ? 2 + (n % 8) : 0;
     data.orders.push({
       id,
       assetId,
       date,
       type: corrective ? "Corrective" : "Preventive",
       repairH,
-      downtimeH: repairH + 1 + (n % 6),
+      planned: date,
+      start: date,
+      completion: date,
+      technician: "Team B",
+      priority: "Medium",
+      status: "Completed",
+      problem: corrective ? "Equipment fault" : "Routine service",
+      notes:
+        n === 21 ? "Realigned coupling and replaced seal" : "Service completed",
+      costEUR: 150 + repairH * 85,
+      downtimeH: assetId === "PMP-001" ? repairH + 2 : repairH + 1 + (n % 6),
     });
     if (corrective)
       data.failures.push({
@@ -194,7 +245,12 @@ export function seed(): Dataset {
         assetId,
         date,
         orderId: id,
-        cause: profiles[inventory.find((a) => a[0] === assetId)![2]][0],
+        cause:
+          assetId === "PMP-001"
+            ? n === 22
+              ? "Seal wear"
+              : "Coupling misalignment and seal leakage"
+            : profiles[inventory.find((a) => a[0] === assetId)![2]][0],
       });
   }
   return Dataset.parse(data);

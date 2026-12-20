@@ -92,7 +92,9 @@ test("fleet aggregation uses exposure, all downtime and active repairs separatel
   const r = summarize(d, defaults, all);
   const hours = d.energy.reduce((n, e) => n + e.hours, 0);
   expect(r.mtbf).toBeCloseTo(hours / 30);
-  expect(r.mttr).toBeCloseTo(d.orders.reduce((n, o) => n + o.repairH, 0) / 30);
+  expect(r.mttr).toBeCloseTo(
+    d.orders.reduce((n, o) => n + (o.repairH ?? 0), 0) / 30,
+  );
   expect(r.availability).toBeCloseTo(
     observed(
       hours,

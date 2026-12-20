@@ -13,16 +13,19 @@ export function Logs({
 }) {
   const d = useStore((s) => s.data);
   const events = [
-    ...d.orders.map((o) => ({
-      ...o,
-      message:
-        o.type === "Preventive"
-          ? "Preventive work completed"
-          : "Repair · " +
-            (d.failures.find((f) => f.orderId === o.id)?.cause ??
-              "Cause unavailable"),
-      level: o.type === "Preventive" ? "Normal" : "Watch",
-    })),
+    ...d.orders
+      .filter((o) => o.completion)
+      .map((o) => ({
+        ...o,
+        date: o.completion!,
+        message:
+          o.type === "Preventive"
+            ? "Preventive work completed"
+            : "Repair · " +
+              (d.failures.find((f) => f.orderId === o.id)?.cause ??
+                "Cause unavailable"),
+        level: o.type === "Preventive" ? "Normal" : "Watch",
+      })),
     ...d.inspections.map((i) => ({
       ...i,
       message: i.passed ? "Inspection passed" : "Inspection failed",
