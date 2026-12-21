@@ -1,5 +1,13 @@
 # Engineering methodology
 
+## Reading reports
+
+The observation window filters timestamped samples, failure events, started orders and monthly electricity logs. The maintenance schedule, safety registers, inspections, FMEA and latest-channel alerts describe the full asset record at the review date. Annual scenarios and the January–June versus July–December comparison retain their own time bases. Facility-only hazards are outside a single-asset report. Review these separately in Safety & Risk.
+
+Availability and exposure require complete operating logs since installation. Electricity estimates include the available months without extrapolating missing observations. CSV retains underlying numeric precision. Report tables round for display. A missing result cannot support a zero-savings or zero-risk conclusion.
+
+Saved investigation notes remain the author's assessment even when the evidence changes. Check each linked source, verify duty equivalence and review suspended scores before reusing a decision. A matching study supplies context when there is no investigation. No intervention is selected automatically.
+
 All examples use illustrative data. Calculations retain precision until chart or display formatting. Missing, invalid or undefined scalar results return null and appear as a dash when applicable.
 
 ## Reliability

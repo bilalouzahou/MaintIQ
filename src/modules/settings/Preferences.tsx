@@ -1,37 +1,146 @@
 import { useRef, useState } from "react";
 import { ApplicationSettings } from "../../models";
-import { configure, reset, useStore } from "../../store";
+import { configure, reset, useStore, backup, restore } from "../../store";
+import { download } from "../../reports/export";
 import { Button } from "../../components/ui/button";
 import { defaults } from "../../app/config";
 export function Preferences() {
   const { settings: s, notice } = useStore();
   const confirmation = useRef<HTMLDialogElement>(null);
   const [message, set] = useState("");
+  const [backupMessage, setBackupMessage] = useState("");
   return (
     <>
       <h1>Settings</h1>
       <p>Illustrative assumptions for simulated data. Currency is EUR.</p>
+      <article className="mt-4 max-w-3xl p-4">
+        <h2>Backup and restoration</h2>
+        <p>
+          Save all records and settings before replacing them. Store the
+          unencrypted file privately.
+        </p>
+        <Button
+          variant="outline"
+          onClick={() =>
+            download(
+              "industrialops-" +
+                new Date().toISOString().slice(0, 10) +
+                ".json",
+              backup(),
+              "application/json",
+            )
+          }
+        >
+          Download JSON backup
+        </Button>
+        <label>
+          Restore JSON backup
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={async (e) => {
+              const file = e.currentTarget.files?.[0];
+              e.currentTarget.value = "";
+              if (!file) return;
+              try {
+                const restored = restore(await file.text(), (question) =>
+                  window.confirm(question),
+                );
+                set("");
+                setBackupMessage(
+                  restored
+                    ? "Records and settings restored."
+                    : "Restoration cancelled.",
+                );
+              } catch (error) {
+                setBackupMessage(
+                  error instanceof DOMException
+                    ? "Cannot read or persist the backup. Check storage access and capacity."
+                    : "Invalid version 4 backup. Check JSON, settings, values and linked records. No changes made.",
+                );
+              }
+            }}
+          />
+        </label>
+        <span role="status">{backupMessage}</span>
+      </article>
       <details className="mt-4 max-w-3xl">
         <summary>Engineering methodology</summary>
-        <p>
-          Observed availability divides operating hours by operating hours plus
-          all recorded downtime. MTBF uses pooled hours per failure. MTTR uses
-          active repair hours per completed repair.
-        </p>
-        <p>
-          Estimated kWh equals rated kW × load fraction × operating hours.
-          Multiply by the tariff or emission factor for cost or kg CO₂e.
-        </p>
-        <p>
-          Risk equals likelihood × severity. FMEA priority equals severity ×
-          occurrence × detection. High and critical risks and critical FMEA
-          records generate alerts. These scores do not certify safe operation.
-        </p>
+        <article className="grid gap-3 p-4">
+          <h2>Maintenance and reliability</h2>
+          <p>
+            Preventive work schedules checks before a fault. Corrective work
+            restores function after a fault. Review recurring failures before
+            adjusting service intervals. Completing a task alone cannot
+            demonstrate effectiveness.
+          </p>
+          <p>
+            MTBF estimates operating time between failures. With 2,400 operating
+            hours and six failures, MTBF is 400 h. MTTR measures active time per
+            completed corrective repair. Dividing 36 repair hours by six repairs
+            gives 6 h. Zero events leave the corresponding mean unavailable.
+          </p>
+          <p>
+            Observed availability includes all recorded stops. With 60 hours
+            down, 100 × 2,400 / (2,400 + 60) gives 97.56%. Estimated inherent
+            availability excludes delays and planned stops. Using MTBF and MTTR
+            gives 100 × 400 / (400 + 6) or 98.52%. Compare similar service
+            demands.
+          </p>
+          <p>
+            Pareto analysis ranks causes by count or linked impact. Three of
+            four failures give a 75% share. A frequent cause may have low
+            consequences.
+          </p>
+          <h2>Safety and failure analysis</h2>
+          <p>
+            FMEA / AMDEC examines how equipment can fail and what follows.
+            Severity × occurrence × detection gives RPN. On 1–10 scales, 8 × 6 ×
+            5 gives 240. Higher detection scores mean faults are harder to
+            detect. Review severe effects even with low RPN.
+          </p>
+          <p>
+            The risk matrix screens exposure using likelihood × severity on 1–5
+            scales. A score of 4 × 5 = 20 could become 1 × 5 = 5 after verified
+            guarding. The scores cannot quantify accident probability or
+            establish acceptability.
+          </p>
+          <p>
+            Consider elimination, substitution, engineering controls,
+            administrative measures and PPE in order. For example, assess
+            whether access can be removed before relying on a guard. Record
+            verification independently.
+          </p>
+          <p>
+            Use the 5 Whys to trace possible causes such as inadequate
+            lubrication or missed checks. Investigate competing explanations
+            with evidence. For continuous improvement, plan a change, implement
+            it, check equal-exposure results and revise the plan. A trend alone
+            cannot prove causation.
+          </p>
+          <h2>Electricity and investment</h2>
+          <p>
+            Estimate consumption from electrical input × load × hours. At 75 kW
+            and 80% load for 100 h, consumption is 6,000 kWh. At illustrative
+            rates of 0.12 EUR/kWh and 0.4 kg CO₂e/kWh this costs 720 EUR and
+            represents 2,400 kg CO₂e from electricity alone.
+          </p>
+          <p>
+            At equal useful output, reducing annual demand from 6,000 to 5,000
+            kWh saves 1,000 kWh or 16.67% of baseline. Simple payback divides
+            investment by positive annual net savings. At 120 EUR per year, 240
+            EUR takes two years to recover. This ignores discounting and
+            degradation.
+          </p>
+        </article>
       </details>
       <form
         key={JSON.stringify(s)}
         className="grid gap-5 max-w-3xl mt-6"
-        onChange={() => set("")}
+        onChange={() => {
+          set("");
+          setBackupMessage("");
+        }}
         onSubmit={(e) => {
           e.preventDefault();
           const values = new FormData(e.currentTarget);

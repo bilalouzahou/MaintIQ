@@ -1,5 +1,11 @@
 # Synthetic data model
 
+## Phase 6 interchange
+
+A backup is a UTF-8 JSON object with numeric `version` equal to 4, `data` matching Dataset and `settings` matching ApplicationSettings. The session notice, unsaved form inputs, report configuration and calculated indicators are excluded. Version 4 files without investigations load with an empty list. Older startup migrations do not apply to file imports. New validation checks monthly downtime even without a log, rejects coincident measurement instants at millisecond precision and applies the monthly input ceiling to asset ratings. Earlier version 4 browser data failing only the new checks remains available for correction with a warning.
+
+CSV rows carry equipment ID, observation window, snapshot date, table name and basis. The file uses a UTF-8 BOM, comma separators, quoted fields, doubled internal quotes and CRLF records. Null and absent values produce empty cells. Formula-like text is prefixed with an apostrophe. Numeric negatives retain their signs. Import ID and date columns as text to avoid spreadsheet coercion.
+
 The version 4 envelope contains data and application settings. IDs are unique within each table. Dates are ISO calendar dates and measurement timestamps use UTC.
 
 | Entity | Records | Relationship and meaning |

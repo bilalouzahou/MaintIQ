@@ -1,5 +1,13 @@
 # Architecture
 
+## Reporting and portability
+
+The Reports tab uses the same route, equipment selector and investigation links as the other Studio tools. Workspace links supply an initial report type. The pure builder in `src/reports/report.ts` resolves one asset and composes typed tables from the existing engineering functions. The investigation adapter resolves study context, saved proposals, comparable history, safety holds and forecasts. Report configuration is temporary. No calculated tables are persisted.
+
+React renders the tables once for screen and browser printing. Print rules hide surrounding navigation and controls, preserve the report text and allow long tables to paginate. Browser PDF output keeps generation local. The CSV adapter consumes the same table values before display rounding. Object URLs are released after downloads.
+
+Settings invokes the store's version 4 backup and restore operations. Import validates before confirmation and writes one complete localStorage value before publishing to Zustand. This ordering preserves the current session on quota failure. The existing startup migration path remains separate from explicit imports.
+
 - `src/app` defines central defaults, calendar and grouped route metadata. Hash routing supports local navigation without server rewrites.
 - `src/components` contains the responsive shell, chart primitives and a locally maintained Button with Radix Slot and class variance support.
 - `src/models` derives TypeScript types from runtime Zod schemas.

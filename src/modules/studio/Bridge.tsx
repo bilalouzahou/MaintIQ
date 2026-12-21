@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useLocation } from "react-router-dom";
 import { useStore } from "../../store";
 import { investigate } from "../../engineering/studio";
 export function useScope(max: number) {
@@ -11,6 +11,7 @@ export function useScope(max: number) {
   };
 }
 export function Bridge({ id }: { id: string }) {
+  const path = useLocation().pathname.slice(1);
   const { data: d, settings: s } = useStore();
   const a = d.assets.find((a) => a.id === id);
   if (!a) return null;
@@ -20,6 +21,9 @@ export function Bridge({ id }: { id: string }) {
   return (
     <div className="studio-links text-[var(--accent)] flex flex-wrap gap-2 my-2">
       <Link to={to}>Investigate {id} ↗</Link>
+      <Link to={to + "&tab=5&kind=" + (path === "assets" ? "asset" : path)}>
+        Generate report ↗
+      </Link>
       <Link to={to + "&tab=1"}>
         {x.findings.length} findings {primary && "· " + primary.title}{" "}
         {x.safety.length > 0 && "· Safety review required"}

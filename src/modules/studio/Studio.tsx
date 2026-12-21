@@ -6,6 +6,7 @@ import { studies, conclusion } from "../../engineering/decision";
 import { Filter, Tabs, tag, value } from "../workstation/Shared";
 import { Profile, Network, Findings } from "./Evidence";
 import { Comparison } from "./Comparison";
+import { Reports } from "./Reports";
 import { FileEditor, Notes, Options, Matrix } from "./Workflow";
 const names = [
   "Asset investigation",
@@ -13,6 +14,7 @@ const names = [
   "Interventions",
   "Prioritization",
   "Case studies",
+  "Reports",
 ];
 export function Studio() {
   const [params, set] = useSearchParams();
@@ -112,17 +114,25 @@ export function Studio() {
           )}
         </div>
       )}
-      <p>
-        Simulated decision support only · No industrial approval or safety
-        certification.{" "}
-        {x && (
-          <>
-            {tag(x.a.id)} · {x.period[0]} – {x.period.at(-1)}
-          </>
-        )}
-      </p>
+      {tab !== 5 && (
+        <p>
+          Simulated decision support only · No industrial approval or safety
+          certification.{" "}
+          {x && (
+            <>
+              {tag(x.a.id)} · {x.period[0]} – {x.period.at(-1)}
+            </>
+          )}
+        </p>
+      )}
       {!x ? (
         <p>Equipment unavailable. Check the search or asset register.</p>
+      ) : tab === 5 ? (
+        <Reports
+          key={JSON.stringify([x.a.id, file?.id])}
+          asset={x.a.id}
+          file={file}
+        />
       ) : (
         <div key={x.a.id + file?.id}>
           {!!x.safety.length && (

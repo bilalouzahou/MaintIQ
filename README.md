@@ -2,11 +2,20 @@
 
 Academic engineering portfolio prototype exploring how mechanical reliability, occupational safety and electricity use relate across shared equipment. All records are synthetic. The application runs locally without a backend, remote fonts, API keys or cloud services.
 
-## Phase 5
+## Workstation
 
 Operations Center, Asset Explorer, Reliability Lab, Safety & Risk, Energy & Environment and Settings are available. The graphite workstation defaults to dark mode on first use. Use the rail to change workspaces or expand its labels. Filter by facility, category, equipment and period. Select an SVG symbol or a log entry to inspect an asset without narrowing the fleet totals. Switch between vibration and temperature in the inspector. Trends retains the six interactive charts and supporting indicators. Asset attention lists equipment requiring review. Settings controls the workspace name, theme, electricity assumptions, priority thresholds and confirmed dataset reset. Engineering Studio brings these records together for an asset investigation.
 
 The demonstration covers 20 assets in four facilities from January through December 2025. The fixed snapshot is 31 December 2025. A cooling pump with recurring seal problems, a loaded screw compressor and a lathe with guarding concerns anchor the three live case studies.
+
+### Reports and data portability
+
+1. Choose equipment in Asset Explorer, Reliability Lab, Safety & Risk or Energy & Environment and follow **Generate report**. Alternatively open **Engineering Studio → Reports** and select equipment there.
+2. Choose a technical, reliability, safety, energy or integrated report. Select the investigation for an integrated review. Set the final 3, 6 or 12 months of 2025, optionally replacing the title and adding an author. Review the evidence and limitations before sharing.
+3. Choose **Print / Save as PDF** and select Save as PDF in the browser. Use A4 portrait at default scale and turn off browser headers and footers. Each populated table has a separate **CSV** download.
+4. Use **Settings → Download JSON backup** before resetting, replacing records or changing origins. A backup includes all investigations and preferences. Keep the unencrypted file private. Choose **Restore JSON backup** to validate a version 4 file, then confirm replacement. Restore replaces the complete dataset and settings. CSV files are for analysis only.
+
+See the [verification guide](docs/VALIDATION.md) for scope, reference values and browser checks.
 
 ### Investigate an asset
 
@@ -57,7 +66,7 @@ Fleet MTBF divides pooled operating hours by failures. MTTR divides active repai
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data model and reference period](docs/DATA_MODEL.md)
 - [Engineering formulas, examples and assumptions](docs/ENGINEERING_METHODOLOGY.md)
-- [Planned modules](docs/DEVELOPMENT_ROADMAP.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
 ## Limits
 
@@ -65,7 +74,7 @@ The illustrative tariff of €0.12/kWh and emission factor of 0.4 kg CO₂e/kWh 
 
 ## Screenshots
 
-The [screenshots directory](screenshots/) is reserved for future dashboard and case study captures.
+![Engineering Studio reviewing synthetic compressor data](screenshots/report.png)
 
 
 ### Safety and reliability walkthrough

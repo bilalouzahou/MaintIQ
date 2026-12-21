@@ -368,8 +368,21 @@ function validExposure(
   assets: Asset[],
   logs: EnergyRecord[],
   orders: WorkOrder[],
+  includeUnlogged = true,
 ) {
-  return logs.every((e) => {
+  // A missing operating log makes uptime unknown. Stops still need to fit.
+  const periods: { assetId: string; month: string; hours: number }[] = [
+    ...logs,
+  ];
+  for (const order of includeUnlogged ? orders : []) {
+    const month = order.start?.slice(0, 7);
+    if (
+      month &&
+      !periods.some((p) => p.assetId === order.assetId && p.month === month)
+    )
+      periods.push({ assetId: order.assetId, month, hours: 0 });
+  }
+  return periods.every((e) => {
     const a = assets.find((a) => a.id === e.assetId);
     if (!a) return false;
     const start = Math.max(
@@ -498,7 +511,7 @@ export const Investigation = z
   );
 export type Investigation = z.infer<typeof Investigation>;
 export type Intervention = z.infer<typeof Intervention>;
-export const Dataset = z
+const records = z
   .object({
     facilities: list(Facility),
     assets: list(Asset),
@@ -651,10 +664,27 @@ export const Dataset = z
         );
       }),
     "Keep linked Studio evidence on the same asset. Edit the investigation before removing records.",
+  );
+const capacityError = "Operating hours plus downtime exceed calendar capacity";
+// Read earlier v4 saves without discarding them when a new validation rule fails.
+export const StoredDataset = records.refine(
+  (d) => validExposure(d.assets, d.energy, d.orders, false),
+  capacityError,
+);
+export const Dataset = records
+  .refine((d) => validExposure(d.assets, d.energy, d.orders), capacityError)
+  .refine(
+    (d) =>
+      new Set(
+        d.measurements.map((m) =>
+          JSON.stringify([m.assetId, Date.parse(m.timestamp)]),
+        ),
+      ).size === d.measurements.length,
+    "Duplicate observation instant on the same equipment",
   )
   .refine(
-    (d) => validExposure(d.assets, d.energy, d.orders),
-    "Operating hours plus downtime exceed calendar capacity",
+    (d) => d.assets.every((a) => a.ratedKW <= 1e9),
+    "Electrical rating exceeds the operating duty input limit",
   );
 export type Dataset = z.infer<typeof Dataset>;
 export type ApplicationSettings = z.infer<typeof ApplicationSettings>;

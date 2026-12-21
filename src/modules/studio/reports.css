@@ -1,0 +1,110 @@
+.studio .report-options select {
+  max-width: 100%;
+}
+.studio .report-options {
+  align-items: end;
+}
+.report {
+  overflow-wrap: anywhere;
+}
+.report-head {
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 12px;
+}
+.desk .report h2 {
+  font-size: var(--title-size);
+  line-height: 1.3;
+}
+.report section,
+.report h3 {
+  margin-top: 1em;
+}
+.report h3 {
+  font-size: var(--section-size);
+  font-weight: 600;
+}
+.report section h3 {
+  margin: 0;
+}
+.report p {
+  margin: 5px 0;
+}
+.desk .report table {
+  white-space: normal;
+}
+.desk .report td,
+.desk .report th {
+  vertical-align: top;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font-size: 9pt;
+    }
+    @bottom-left {
+      content: "Engineering portfolio · Simulated data";
+      font-size: 9pt;
+    }
+  }
+  body:has(.report) :is(div, main, article):has(.report) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    background: white !important;
+    color-scheme: light;
+  }
+  body:has(.report) :has(.report) > :not(.report):not(:has(.report)),
+  .report button {
+    display: none !important;
+  }
+  .desk .report {
+    --ink: #142934;
+    --muted: #354856;
+    --line: #b9c8ce;
+    --accent: #00736b;
+    --canvas: white;
+    color: var(--ink);
+    background: white;
+    border: none;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    box-shadow: none;
+  }
+  .report .overflow-auto {
+    overflow: visible;
+  }
+  .report tr,
+  .report section:not(:has(tr:nth-child(5))),
+  .report-head {
+    break-inside: avoid;
+  }
+  .report :is(h2, h3, .flex, thead),
+  .report section p {
+    break-after: avoid;
+  }
+  .desk .report td,
+  .desk .report th {
+    overflow-wrap: break-word;
+    max-width: 46ch;
+    position: static;
+    min-width: 0;
+    padding: 5px;
+    font-size: var(--caption-size);
+  }
+  .desk .report th {
+    color: #005e61;
+    border-bottom: 1px solid currentColor;
+  }
+  .report section > .flex {
+    display: block;
+  }
+}

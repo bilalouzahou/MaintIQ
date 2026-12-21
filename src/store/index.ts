@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { z } from "zod";
-import { Dataset, ApplicationSettings, Asset } from "../models";
+import { Dataset, StoredDataset, ApplicationSettings, Asset } from "../models";
 import { seed } from "../data/demo";
 import { defaults } from "../app/config";
 const key = "industrialops";
@@ -59,7 +59,15 @@ function initialize(): State {
           notice: "Phase 3 loaded. Phase 2 edits and preferences retained.",
         };
       }
-      return { ...schema.parse(saved), notice };
+      const parsed = schema.safeParse(saved);
+      if (parsed.success) return { ...parsed.data, notice };
+      const legacy = schema.extend({ data: StoredDataset }).parse(saved);
+      return {
+        ...legacy,
+        notice:
+          "Saved records retained. Correct before saving or restoring a backup: " +
+          parsed.error.issues[0].message,
+      };
     }
   } catch {
     notice =
@@ -68,6 +76,26 @@ function initialize(): State {
   return { version: 4, data: seed(), settings: defaults, notice };
 }
 export const useStore = create<State>(initialize);
+export function backup() {
+  const { version, data, settings } = useStore.getState();
+  return JSON.stringify({ version, data, settings }, null, 2);
+}
+export function restore(raw: string, confirm: (summary: string) => boolean) {
+  const candidate = schema.parse(JSON.parse(raw));
+  if (
+    !confirm(
+      "Replace all records and settings with " +
+        candidate.data.assets.length +
+        " assets and " +
+        candidate.data.investigations.length +
+        " investigations from this backup? Unsaved changes will be lost.",
+    )
+  )
+    return false;
+  localStorage.setItem(key, JSON.stringify(candidate));
+  useStore.setState({ ...candidate, notice: "" });
+  return true;
+}
 function save() {
   const { version, data, settings } = useStore.getState();
   try {

@@ -256,3 +256,30 @@ test("out-of-order intraday readings cite the actual latest measurement", () => 
   expect(f?.refs).toEqual(["measurements/late"]);
   expect(f?.rule).toContain("12 ≥");
 });
+test("integrated report preserves the selected proposal, justification and safety hold", async () => {
+  const { report } = await import("../reports/report");
+  const d = seed();
+  d.investigations = [
+    { ...file, selected: "I", justification: "Check before investment" },
+  ];
+  d.actions.find((a) => a.id === "CA-10")!.status = "Open";
+  const doc = report(d, defaults, {
+    asset: file.assetId,
+    kind: "integrated",
+    file: file.id,
+    period: 6,
+  });
+  expect(
+    doc.sections.find((t) => t.heading === "Engineering decision")!.rows[0],
+  ).toEqual(["Survey", "Check before investment"]);
+  expect(doc.sections.some((t) => t.note?.includes("window differs"))).toBe(
+    true,
+  );
+  expect(
+    doc.sections
+      .find((t) => t.heading === "Intervention prioritization")!
+      .rows[0].at(-1),
+  ).toBe(
+    decision(equal, equal, !!analyze(d, file.assetId).safety.length).score,
+  );
+});
