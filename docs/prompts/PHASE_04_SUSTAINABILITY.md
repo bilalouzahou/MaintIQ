@@ -1,8 +1,8 @@
-# IndustrialOps — Phase 4: Energy Efficiency & Environmental Sustainability
+# MaintIQ — Phase 4: Energy Efficiency & Environmental Sustainability
 
 ## 1. Project context
 
-Continue developing the existing IndustrialOps engineering portfolio application.
+Continue developing the existing MaintIQ engineering portfolio application.
 
 Before implementation, read:
 

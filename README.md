@@ -1,6 +1,10 @@
-# IndustrialOps
+![MaintIQ — Maintenance with Intelligent Analysis](public/brand/maintiq.svg)
 
-IndustrialOps is a local-first industrial engineering portfolio project. It uses a shared equipment register to investigate how maintenance decisions affect reliability, worker exposure and electricity use.
+# MaintIQ
+
+**Maintenance with Intelligent Analysis**
+
+MaintIQ is a local-first industrial engineering portfolio project. It uses a shared equipment register to investigate how maintenance decisions affect reliability, worker exposure and electricity use.
 
 **All engineering data is simulated.** The application has no connection to live industrial equipment. It is an educational prototype without commercial validation or safety certification.
 
@@ -111,4 +115,4 @@ Outfit is bundled locally through Fontsource under the [SIL Open Font License 1.
 
 ## Screenshots
 
-IndustrialOps is the working name. The [portfolio gallery](docs/screenshots/) is reserved for the final naming pass.
+The [portfolio gallery](docs/screenshots/) is reserved for a separate screenshot session.

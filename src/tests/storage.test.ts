@@ -68,3 +68,27 @@ test("backup validation, cancellation and failed writes leave the working copy i
   const reloaded = await import("../store");
   expect(JSON.parse(reloaded.backup())).toEqual(saved);
 });
+
+test("legacy default name upgrades on load and restore without changing records", async () => {
+  const { seed } = await import("../data/demo");
+  const saved = {
+    version: 4,
+    settings: { ...defaults, name: "IndustrialOps", tariff: 0.25 },
+    data: seed(),
+  };
+  const raw = JSON.stringify(saved);
+  const getItem = vi.fn(() => raw);
+  const setItem = vi.fn();
+  vi.stubGlobal("localStorage", { getItem, setItem });
+  const store = await import("../store");
+  const expected = {
+    ...saved,
+    settings: { ...saved.settings, name: "MaintIQ" },
+  };
+  expect(getItem).toHaveBeenCalledWith("industrialops");
+  expect(JSON.parse(store.backup())).toEqual(expected);
+  store.configure(defaults);
+  expect(store.restore(raw, () => true)).toBe(true);
+  expect(JSON.parse(store.backup())).toEqual(expected);
+  expect(setItem).toHaveBeenLastCalledWith("industrialops", expect.any(String));
+});

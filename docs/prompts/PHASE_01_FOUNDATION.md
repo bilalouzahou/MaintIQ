@@ -1,8 +1,8 @@
-# IndustrialOps — Phase 1: Application Foundation
+# MaintIQ — Phase 1: Application Foundation
 
 Act as a senior full-stack software engineer with expertise in mechanical engineering, industrial reliability, maintenance management, occupational safety and environmental sustainability.
 
-We are building an application temporarily named **IndustrialOps — Integrated Asset Reliability, Safety & Sustainability Platform**.
+We are building an application named **MaintIQ — Integrated Asset Reliability, Safety & Sustainability Platform**.
 
 ## 1. Project context
 
@@ -63,7 +63,7 @@ Keep the architecture modular, maintainable and understandable for an engineerin
 Create a professional project structure similar to:
 
 ```text
-industrialops/
+maintiq/
 ├── public/
 ├── src/
 │   ├── app/

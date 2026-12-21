@@ -1,8 +1,8 @@
-# IndustrialOps — Phase 5: Integrated Engineering Studio
+# MaintIQ — Phase 5: Integrated Engineering Studio
 
 ## 1. Project context
 
-Continue developing the existing IndustrialOps engineering portfolio application.
+Continue developing the existing MaintIQ engineering portfolio application.
 
 Before implementation, read:
 
@@ -27,7 +27,7 @@ Final UI/UX refinement will be performed after the engineering functionality is 
 
 Implement the complete Engineering Studio workspace.
 
-Transform IndustrialOps from a collection of individual engineering modules into an integrated engineering investigation and decision-support platform.
+Transform MaintIQ from a collection of individual engineering modules into an integrated engineering investigation and decision-support platform.
 
 Connect:
 
@@ -536,7 +536,7 @@ Extend the methodology documentation to explain:
 
 Document every implemented finding rule.
 
-Explain that IndustrialOps is a portfolio prototype and is not intended for live industrial control, certified safety assessment or autonomous engineering decision-making.
+Explain that MaintIQ is a portfolio prototype and is not intended for live industrial control, certified safety assessment or autonomous engineering decision-making.
 
 ## 18. Automated testing
 

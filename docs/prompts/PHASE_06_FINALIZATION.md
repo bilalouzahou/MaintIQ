@@ -1,8 +1,8 @@
-# IndustrialOps — Phase 6: Engineering Reports, Validation & Documentation
+# MaintIQ — Phase 6: Engineering Reports, Validation & Documentation
 
 ## 1. Project context
 
-Continue developing the existing IndustrialOps engineering portfolio application.
+Continue developing the existing MaintIQ engineering portfolio application.
 
 Phases 1 through 5 have been completed.
 

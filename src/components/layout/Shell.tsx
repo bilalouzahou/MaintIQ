@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { defaults } from "../../app/config";
 import { Studio } from "../../modules/studio/Studio";
 import { Energy } from "../../modules/workstation/Energy";
 import { Safety } from "../../modules/workstation/Safety";
@@ -21,25 +23,31 @@ export function Shell() {
   const { settings: s, notice } = useStore();
   const { pathname } = useLocation();
   const active = workspaces.find((w) => w.path === pathname);
+  useEffect(() => {
+    document.title = active ? defaults.name + " · " + active.title : defaults.name;
+  }, [active]);
   return (
     <div className={s.dark ? "shell dark" : "shell"}>
-      <title>{s.name + " · " + active?.title}</title>
       <header>
         <div className="mark">
-          <svg
-            width="34"
-            viewBox="0 0 36 36"
-            aria-hidden="true"
-            fill="currentColor"
-          >
-            <path
-              fillRule="evenodd"
-              d="M18 1 33 9.5v17L18 35 3 26.5v-17ZM18 6 7 12v12l11 6 11-6V12Z"
-            />
-            <path d="M11 14l5-3v15l-5-3zm9-3 5 3v9l-5 3z" />
-          </svg>
+          <img src="/brand/icon.svg" width="38" height="38" alt="" />
         </div>
-        <strong>{s.name}</strong>
+        <strong>
+          {s.name === defaults.name ? (
+            <svg
+              role="img"
+              aria-label="MaintIQ"
+              viewBox="778 198 1244 274"
+              width="96"
+              height="22"
+              fill="currentColor"
+            >
+              <use href="/brand/maintiq.svg#wordmark" />
+            </svg>
+          ) : (
+            s.name
+          )}
+        </strong>
         <span className="crumb">{active?.title}</span>
         <Simulation />
         <Button

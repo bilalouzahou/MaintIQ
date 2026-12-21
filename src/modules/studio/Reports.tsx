@@ -1,3 +1,4 @@
+import { defaults } from "../../app/config";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { report, types, type Kind, type Config } from "../../reports/report";
@@ -87,7 +88,15 @@ export function Reports({
       </div>
       <article className="report">
         <div className="report-head">
-          <p>{doc.app} · Engineering portfolio prototype · Simulated data</p>
+          <img
+            src="/brand/maintiq.svg"
+            width="218"
+            alt="MaintIQ — Maintenance with Intelligent Analysis"
+          />
+          <p>
+            {doc.app !== defaults.name && doc.app + " · "}
+            Engineering portfolio prototype · Simulated data
+          </p>
           <h2>{doc.title}</h2>
           <p>
             {doc.title !== doc.type && doc.type + " · "}
@@ -110,7 +119,7 @@ export function Reports({
                   aria-label={"Export CSV · " + t.heading}
                   onClick={() =>
                     download(
-                      [asset, kind, period, t.heading].join("-") + ".csv",
+                      ["maintiq", asset, kind, period, t.heading].join("-") + ".csv",
                       csv(doc, i),
                       "text/csv",
                     )

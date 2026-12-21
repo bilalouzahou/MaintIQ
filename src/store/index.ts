@@ -4,10 +4,16 @@ import { Dataset, StoredDataset, ApplicationSettings, Asset } from "../models";
 import { seed } from "../data/demo";
 import { defaults } from "../app/config";
 const key = "industrialops";
+// Keep the original storage key and migrate only the former default label.
+const storedSettings = ApplicationSettings.transform((settings) =>
+  settings.name === "IndustrialOps"
+    ? { ...settings, name: defaults.name }
+    : settings,
+);
 const schema = z.object({
   version: z.literal(4),
   data: Dataset,
-  settings: ApplicationSettings,
+  settings: storedSettings,
 });
 type State = z.infer<typeof schema> & { notice: string };
 function initialize(): State {
@@ -20,7 +26,7 @@ function initialize(): State {
         return {
           version: 4,
           data: seed(),
-          settings: ApplicationSettings.parse(saved.settings),
+          settings: storedSettings.parse(saved.settings),
           notice: "Phase 3 demonstration records loaded. Preferences retained.",
         };
       if (saved?.version === 3) {

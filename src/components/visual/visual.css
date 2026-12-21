@@ -16,6 +16,15 @@
     box-shadow: 0 3px 16px #00000009;
     gap: 12px;
   }
+  .mark,
+  .report-head {
+    color-scheme: light;
+  }
+  @media screen {
+    .dark :is(.mark, .report-head) {
+      color-scheme: dark;
+    }
+  }
   .mark {
     color: var(--orange);
     border: none;

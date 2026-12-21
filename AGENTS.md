@@ -1,8 +1,8 @@
-# IndustrialOps — Development Instructions
+# MaintIQ — Development Instructions
 
 ## Project purpose
 
-IndustrialOps is a local-first industrial engineering portfolio application combining mechanical engineering, asset reliability, maintenance management, occupational safety and environmental sustainability.
+MaintIQ is a local-first industrial engineering portfolio application combining mechanical engineering, asset reliability, maintenance management, occupational safety and environmental sustainability.
 
 ## Development rules
 

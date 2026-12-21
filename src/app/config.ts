@@ -1,5 +1,5 @@
 export const defaults = {
-  name: "IndustrialOps",
+  name: "MaintIQ",
   dark: true,
   tariff: 0.12,
   factor: 0.4,

@@ -1,8 +1,8 @@
-# IndustrialOps — Phase 3: Occupational Safety, Industrial Risk & FMEA
+# MaintIQ — Phase 3: Occupational Safety, Industrial Risk & FMEA
 
 ## 1. Project context
 
-Continue developing the existing IndustrialOps engineering portfolio application.
+Continue developing the existing MaintIQ engineering portfolio application.
 
 Before implementation, read:
 

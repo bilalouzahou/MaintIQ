@@ -4,7 +4,7 @@ This amendment supersedes conflicting visual design and typography instructions 
 
 ## 27.1 Global visual direction
 
-IndustrialOps must become a visually distinctive, futuristic industrial engineering application.
+MaintIQ must become a visually distinctive, futuristic industrial engineering application.
 
 The redesign applies to every workspace, subpage, tab, form, analytical view and case study, not only Operations Center.
 

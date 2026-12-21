@@ -7,4 +7,5 @@
 5. Integrated asset evidence, saved investigations, intervention comparison, prioritization and the cooling pump, compressor and machine guarding case studies.
 6. Implemented five report types, print and PDF output, table CSV downloads, validated JSON replacement, broader engineering checks, Settings methodology and technical documentation.
 7. Completed the workstation redesign with local Outfit typography, equipment illustrations, theme controls and contextual navigation.
-8. Reviewed the local application and prepared portfolio documentation. Final screenshots are deferred until the product name is confirmed.
+8. Reviewed the local application and prepared portfolio documentation.
+9. Adopted the MaintIQ name and logo. Portfolio screenshots remain deferred.

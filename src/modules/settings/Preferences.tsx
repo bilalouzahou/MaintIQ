@@ -23,7 +23,7 @@ export function Preferences() {
           variant="outline"
           onClick={() =>
             download(
-              "industrialops-" +
+              "maintiq-" +
                 new Date().toISOString().slice(0, 10) +
                 ".json",
               backup(),

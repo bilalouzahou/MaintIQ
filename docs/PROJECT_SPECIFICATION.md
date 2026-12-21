@@ -1,10 +1,10 @@
-# Project: IndustrialOps — Integrated Asset Reliability, Safety & Sustainability Platform
+# Project: MaintIQ — Integrated Asset Reliability, Safety & Sustainability Platform
 
 ## 1. Project overview
 
 Build a modern, professional, interactive web application for integrated industrial equipment reliability, maintenance management, occupational health and safety, and environmental sustainability.
 
-The temporary project name is **IndustrialOps**. Make the application name configurable so it can be easily changed later.
+The product name is **MaintIQ**. The tagline is **Maintenance with Intelligent Analysis**. The workspace name remains configurable.
 
 The platform should simulate the management of a complex industrial or scientific technical facility containing mechanical equipment such as pumps, compressors, electric motors, ventilation systems, cooling systems, heat exchangers and production machinery.
 

@@ -1,8 +1,8 @@
-# IndustrialOps — Phase 2: Asset Explorer & Reliability Lab
+# MaintIQ — Phase 2: Asset Explorer & Reliability Lab
 
 ## 1. Context
 
-Continue developing the existing IndustrialOps application.
+Continue developing the existing MaintIQ application.
 
 Before implementation, read:
 

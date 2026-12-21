@@ -128,4 +128,4 @@ Rate each option independently for safety urgency, reliability improvement, ener
 
 Each weight is between 0 and 100 with a positive sum. Divide each by that sum. Contribution in points equals 100 × normalized weight × rating / 4. Sum the contributions and compare against equal weights. Ratings of 0, 1, 2, 3 and 4 yield 50 with equal weights and 100 with all weight on feasibility. This sensitivity illustrates how preferences can change the result. Missing ratings suppress totals. Every high or critical safety finding suspends totals for the equipment regardless of weights. A human must review safety separately even when no rule fires.
 
-IndustrialOps is a synthetic portfolio prototype. It cannot provide live industrial control, certified safety assessment, autonomous decisions or permission to operate.
+MaintIQ is a synthetic portfolio prototype. It cannot provide live industrial control, certified safety assessment, autonomous decisions or permission to operate.
