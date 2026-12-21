@@ -1,4 +1,4 @@
-# Phase 6 verification guide
+# Local verification guide
 
 Run the commands in the [README](../README.md) from the project root using Node 24. Use a disposable browser profile or back up existing data before editing. The reference values below assume the original synthetic records and default settings. Reset preserves settings.
 
@@ -30,3 +30,33 @@ Run the commands in the [README](../README.md) from the project root using Node 
 ## Automated coverage
 
 Vitest covers scalar and pooled formulas, relationship validation, the simulated calendar, scoring, decisions, migration and persistence. The report suite checks every seeded asset across all five report types, period boundaries, missing logs, safety verification, recalculation, CSV escaping and invalid selections. Storage tests simulate cancellation, invalid files, write failures and reload. Browser pagination and native print dialogs require separate checks. These checks validate the software against the documented synthetic assumptions. They cannot validate industrial equipment or certify controls.
+
+## Workspace walkthroughs
+
+### Reports and data portability
+
+1. Choose equipment in Asset Explorer, Reliability Lab, Safety & Risk or Energy & Environment and follow **Generate report**. Alternatively open **Engineering Studio → Reports** and select equipment there.
+2. Choose a technical, reliability, safety, energy or integrated report. Select the investigation for an integrated review. Set the final 3, 6 or 12 months of 2025, optionally replacing the title and adding an author. Review the evidence and limitations before sharing.
+3. Choose **Print / Save as PDF** and select Save as PDF in the browser. Use A4 portrait at default scale and turn off browser headers and footers. Each populated table has a separate **CSV** download.
+4. Use **Settings → Download JSON backup** before resetting, replacing records or changing origins. A backup includes all investigations and preferences. Keep the unencrypted file private. Choose **Restore JSON backup** to validate a version 4 file, then confirm replacement. Restore replaces the complete dataset and settings. CSV files are for analysis only.
+
+### Investigate an asset
+
+1. Open Engineering Studio and choose Case studies. Review PMP-001 for alignment and bearing symptoms, CMP-001 for annual electrical duties or LAT-001 for guarding evidence. Select a branch in the evidence map to inspect a record and open its source workspace.
+2. Choose Asset investigation and review Findings. Expand a finding for the exact rule, limits and supporting record links. Create an investigation, record hypotheses and select evidence. Its observation window ends in December 2025.
+3. Under Interventions add options with qualitative impacts. Link an existing action and annual efficiency scenario where applicable. Optionally enter all six synthetic reliability inputs for the same exposure. Use Energy & Environment to create additional annual scenarios.
+4. Use Prioritization to compare ratings against equal weights. Missing ratings and serious safety issues suppress totals. Edit the investigation to justify a selection and record conclusions. Edit each option to track implementation and verification separately.
+5. Reopen the file from the asset selector and investigation list. Records persist in the same browser. Reset removes investigations as well as edits. The three live studies follow current data without requiring a reset.
+
+### Explore the pump case
+
+1. Open Asset Explorer and select PMP-001. Monitoring shows dated simulated readings, upper limits and monthly operating logs. Edit a limit or reading to update Operations Center alerts. Edit the assessed condition separately to update the schematic.
+2. Open Reliability Lab. Compare the two six-month pump periods below Monthly history. Select PMP-001 and open Failure analysis to rank causes by count, downtime or cost.
+3. Reschedule or complete a task in Maintenance planning. Create a work order for the same equipment and maintenance type. Link a corrective order from the failure editor to attribute its downtime and cost.
+4. Use Settings to restore the original demonstration records. Reset discards local engineering edits and retains preferences.
+
+The registry supports search, five filters, category-specific specifications and confirmed deletion of unlinked equipment. Add hours in Monitoring for each month in service to make new equipment eligible for complete exposure calculations. Changes stay in this browser profile and origin.
+
+### Safety and reliability walkthrough
+
+In Reliability Lab select PMP-001 and open FMEA / AMDEC. Review the bearing analysis and linked action, then compare failure history and the two vibration periods. In Safety & Risk open the LAT-001 assessment, switch between initial and residual selection and inspect the two controls. The safety inspections tab contains the corresponding chuck guard check. Filter inspections by Failed to assign follow-up work. In incidents, add a Why and identify a cause before assigning work from the saved row. Use Corrective actions to implement, document and verify the result. See [engineering methodology](ENGINEERING_METHODOLOGY.md) for the rating assumptions and reproducible examples.

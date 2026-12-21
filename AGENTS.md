@@ -30,8 +30,8 @@ The final application must be suitable for presentation on GitHub, a professiona
 The source code should demonstrate both software development competence and industrial engineering knowledge.
 ## Workstation typography
 
-- Import @fontsource-variable/inter locally in src/main.tsx. Use the shared --font-sans token in src/style.css. Fontsource registers Inter as "Inter Variable". Never use external font services.
-- Inherit Inter in both themes and every workspace, including controls, dialogs, tables, SVG text, Recharts labels and tooltips. Avoid component font overrides, font-mono, custom tracking and synthetic bold.
+- Import @fontsource-variable/outfit locally in src/main.tsx. Use the shared --font-sans token in src/style.css. Fontsource registers Outfit as "Outfit Variable". Never use external font services.
+- Inherit Outfit in both themes and every workspace, including controls, dialogs, tables, SVG text, Recharts labels and tooltips. Avoid component font overrides, font-mono, custom tracking and synthetic bold.
 - Use proportional numerals by default for indicators, measurements, identifiers and dates. Limit tabular numerals to aligned columns such as tables and log timestamps. Verify computed styles and local font loading after typography changes.
 - Use sentence case, normal tracking and standard capitalization for acronyms, identifiers and SI units. Keep the number and unit together with the unit styled using .unit. Use .asset-id for equipment references.
 - Reuse the shared size tokens. Brand is 22px/650, title 27px/600, section 17px/600, panel 15px/600, body 14px/400 and secondary labels 12–13px/400–500.

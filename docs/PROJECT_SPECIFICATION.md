@@ -53,7 +53,7 @@ Organize the code into reusable components, modules, data models, engineering ca
 
 ## 3. Workstation design
 
-Use a desktop-first industrial engineering workstation with a compact expandable icon rail, slim top bar, explicit simulation indicator and fixed reference date. Default to graphite and charcoal surfaces with cyan instrumentation, thin borders and a subtle grid behind process drawings. Offer a readable light theme and preserve saved preferences. Use locally bundled Inter throughout, with proportional numerals by default and tabular figures only for aligned columns, green for normal, amber for watch and red for critical conditions. Pair condition colors with text. Support keyboard selection, narrow layouts and visible focus indicators.
+Use a desktop-first industrial engineering workstation with a floating bottom navigation dock, slim top bar, explicit simulation indicator and fixed reference date. Default to graphite and charcoal surfaces with orange accents, thin borders and a subtle grid behind process drawings. Offer a readable light theme and preserve saved preferences. Use locally bundled Outfit throughout, with proportional numerals by default and tabular figures only for aligned columns, green for normal, amber for watch and red for critical conditions. Pair condition colors with text. Support keyboard selection, narrow layouts and visible focus indicators.
 
 ## 4. Workspace navigation
 
@@ -69,7 +69,7 @@ Use six engineering workspaces plus Settings. Organize related tools as contextu
 | Engineering Studio | Integrated analysis, recommendations, case studies and reporting |
 | Settings | Configuration, thresholds, methodology and demonstration data |
 
-Phase 1 implements Operations Center and Settings. The other workspaces describe planned features without workflow controls. The later engineering sections define the long-term scope of these workspaces.
+All six workspaces and Settings are implemented. The sections below describe the original design scope. See the README for delivered capabilities.
 
 ## 5. Operations Center
 

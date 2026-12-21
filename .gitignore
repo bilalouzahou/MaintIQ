@@ -9,3 +9,11 @@ coverage/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+.vite/
+*.tmp
+*.bak
+*.swp
+*.pem
+*.key
+*.pfx
+industrialops-????-??-??.json
