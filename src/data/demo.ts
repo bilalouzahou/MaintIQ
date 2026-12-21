@@ -70,6 +70,7 @@ export function seed(): Dataset {
     inspections: [],
     measurements: [],
     scenarios: [],
+    investigations: [],
     fmea: [],
   };
   inventory.forEach(([assetId, name, category, ratedKW], i) => {
@@ -192,7 +193,11 @@ export function seed(): Dataset {
       technician: "Team B",
       priority: "Medium",
       status: "Completed",
-      problem: corrective ? "Equipment fault" : "Routine service",
+      problem: [0, 20, 21].includes(n)
+        ? "Bearing housing vibration with coupling and seal fault"
+        : corrective
+          ? "Equipment fault"
+          : "Routine service",
       notes:
         n === 21 ? "Realigned coupling and replaced seal" : "Service completed",
       costEUR: 150 + repairH * 85,

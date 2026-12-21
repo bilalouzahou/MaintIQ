@@ -1,3 +1,4 @@
+import { Bridge, useScope } from "../studio/Bridge";
 import { useState } from "react";
 import { months } from "../../app/config";
 import { useStore } from "../../store";
@@ -83,11 +84,12 @@ function Context({ a, period }: { a: Asset; period: string[] }) {
 }
 
 export function Energy() {
+  const scopeFromStudio = useScope(3);
   const { data: d, settings: s } = useStore();
-  const [tab, view] = useState(0),
+  const [tab, view] = useState(scopeFromStudio.tab),
     [facility, site] = useState(""),
     [category, kind] = useState(""),
-    [id, select] = useState(""),
+    [id, select] = useState(scopeFromStudio.id),
     [windowSize, range] = useState("12"),
     [editing, edit] = useState("");
   const options = d.assets.filter(
@@ -186,6 +188,7 @@ export function Energy() {
   return (
     <div className="desk">
       <h1>Energy &amp; Environment</h1>
+      <Bridge id={id} />
       <Tabs
         names={[
           "Energy performance",

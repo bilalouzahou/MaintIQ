@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { Link } from "react-router-dom";
 import { compliance } from "../../engineering/safety";
 import { ListTree, CalendarClock, TriangleAlert } from "lucide-react";
 import { useStore } from "../../store";
@@ -86,16 +88,26 @@ export function Logs({
         </h2>
         <div>
           {r.alerts.map((a, i) => (
-            <button
-              key={i}
-              disabled={!a.assetId}
-              onClick={() => choose(a.assetId)}
-            >
-              <i data-state={a.level} />
-              <span className="asset-id">{a.assetId || "Site"}</span>
-              {a.message}
-              <small data-state={a.level}>{a.level}</small>
-            </button>
+            <Fragment key={i}>
+              <button
+                key={i}
+                disabled={!a.assetId}
+                onClick={() => choose(a.assetId)}
+              >
+                <i data-state={a.level} />
+                <span className="asset-id">{a.assetId || "Site"}</span>
+                {a.message}
+                <small data-state={a.level}>{a.level}</small>
+              </button>
+              {a.assetId && a.level === "Critical" && (
+                <Link
+                  className="text-[var(--accent)]"
+                  to={"/studio?tab=1&asset=" + encodeURIComponent(a.assetId)}
+                >
+                  Investigate {a.assetId} ↗
+                </Link>
+              )}
+            </Fragment>
           ))}
           {!r.alerts.length && <p>No active alerts</p>}
         </div>

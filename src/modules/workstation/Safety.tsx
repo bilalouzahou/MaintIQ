@@ -1,3 +1,4 @@
+import { Bridge, useScope } from "../studio/Bridge";
 import { useState } from "react";
 import { useStore } from "../../store";
 import { levels } from "../../engineering";
@@ -15,9 +16,10 @@ const tabs = [
   "Corrective actions",
 ];
 export function Safety() {
+  const scopeFromStudio = useScope(4);
   const { data: d, settings } = useStore();
-  const [tab, set] = useState(0),
-    [asset, select] = useState(""),
+  const [tab, set] = useState(scopeFromStudio.tab),
+    [asset, select] = useState(scopeFromStudio.id),
     [query, search] = useState(""),
     [filter, apply] = useState("");
   const match = (r: { assetId: string }) =>
@@ -34,6 +36,7 @@ export function Safety() {
   return (
     <div className="desk">
       <h1>Safety &amp; Risk</h1>
+      <Bridge id={asset} />
       <Tabs
         names={tabs}
         index={tab}
@@ -182,21 +185,19 @@ export function Safety() {
                 <summary>Assign actions to equipment failures</summary>
                 <Grid
                   headers={["Failure", "Equipment", "Cause", "Actions"]}
-                  rows={d.failures
-                    .filter(match)
-                    .map((f) => [
-                      f.id,
-                      tag(f.assetId),
-                      f.cause,
-                      <Linked
-                        link={{
-                          source: "failures",
-                          sourceId: f.id,
-                          assetId: f.assetId,
-                        }}
-                        description={"Investigate " + f.cause}
-                      />,
-                    ])}
+                  rows={d.failures.filter(match).map((f) => [
+                    f.id,
+                    tag(f.assetId),
+                    f.cause,
+                    <Linked
+                      link={{
+                        source: "failures",
+                        sourceId: f.id,
+                        assetId: f.assetId,
+                      }}
+                      description={"Investigate " + f.cause}
+                    />,
+                  ])}
                 />
               </details>
             </>

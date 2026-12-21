@@ -44,12 +44,7 @@ export const workspaces: Workspace[] = [
     path: "/studio",
     title: "Engineering Studio",
     icon: Workflow,
-    topics: [
-      "Integrated asset analysis",
-      "Engineering recommendations",
-      "Demonstration case studies",
-      "Engineering reports",
-    ],
+    topics: [],
   },
   { path: "/settings", title: "Settings", icon: Settings, topics: [] },
 ];

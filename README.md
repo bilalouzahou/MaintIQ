@@ -2,11 +2,19 @@
 
 Academic engineering portfolio prototype exploring how mechanical reliability, occupational safety and electricity use relate across shared equipment. All records are synthetic. The application runs locally without a backend, remote fonts, API keys or cloud services.
 
-## Phase 4
+## Phase 5
 
-Operations Center, Asset Explorer, Reliability Lab, Safety & Risk, Energy & Environment and Settings are available. The graphite workstation defaults to dark mode on first use. Use the rail to change workspaces or expand its labels. Filter by facility, category, equipment and period. Select an SVG symbol or a log entry to inspect an asset without narrowing the fleet totals. Switch between vibration and temperature in the inspector. Trends retains the six interactive charts and supporting indicators. Asset attention lists equipment requiring review. Settings controls the workspace name, theme, electricity assumptions, priority thresholds and confirmed dataset reset. Engineering Studio remains planned.
+Operations Center, Asset Explorer, Reliability Lab, Safety & Risk, Energy & Environment and Settings are available. The graphite workstation defaults to dark mode on first use. Use the rail to change workspaces or expand its labels. Filter by facility, category, equipment and period. Select an SVG symbol or a log entry to inspect an asset without narrowing the fleet totals. Switch between vibration and temperature in the inspector. Trends retains the six interactive charts and supporting indicators. Asset attention lists equipment requiring review. Settings controls the workspace name, theme, electricity assumptions, priority thresholds and confirmed dataset reset. Engineering Studio brings these records together for an asset investigation.
 
-The demonstration covers 20 assets in four facilities from January through December 2025. The fixed snapshot is 31 December 2025. A cooling pump with recurring seal problems, a loaded screw compressor and a lathe with guarding concerns provide the starting records for later case studies.
+The demonstration covers 20 assets in four facilities from January through December 2025. The fixed snapshot is 31 December 2025. A cooling pump with recurring seal problems, a loaded screw compressor and a lathe with guarding concerns anchor the three live case studies.
+
+### Investigate an asset
+
+1. Open Engineering Studio and choose Case studies. Review PMP-001 for alignment and bearing symptoms, CMP-001 for annual electrical duties or LAT-001 for guarding evidence. Select a branch in the evidence map to inspect a record and open its source workspace.
+2. Choose Investigate and review Findings. Expand a finding for the exact rule, limits and supporting record links. Create an investigation, record hypotheses and select evidence. Its observation window ends in December 2025.
+3. Under Interventions add options with qualitative impacts. Link an existing action and annual efficiency scenario where applicable. Optionally enter all six synthetic reliability inputs for the same exposure. Use Energy & Environment to create additional annual scenarios.
+4. Use Prioritization to compare ratings against equal weights. Missing ratings and serious safety issues suppress totals. Edit the investigation to justify a selection and record conclusions. Edit each option to track implementation and verification separately.
+5. Reopen the file from the asset selector and investigation list. Records persist in the same browser. Reset removes investigations as well as edits. The three live studies follow current data without requiring a reset.
 
 ### Explore the pump case
 
@@ -38,7 +46,7 @@ npm run build
 npm run preview
 ```
 
-Vitest covers formula references, unavailable values, relationships, filters, settings and persistence. Preview serves the local production build on a separate origin.
+Vitest covers formula references, unavailable values, relationships, filters, settings and persistence. Preview serves the local production build on a separate origin. If IPv4 loopback is unavailable, run `npm run preview -- --host ::1 --port 5183` after building and open the URL Vite prints. The verified IPv6 address was `http://[::1]:5183/`. Browser records are scoped to each origin. The lockfile selects WebAssembly Rollup for Windows compatibility.
 
 ## Architecture and methods
 

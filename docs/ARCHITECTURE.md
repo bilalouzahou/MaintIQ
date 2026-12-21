@@ -8,7 +8,7 @@
 - `src/engineering` contains UI-independent scalar functions. The dashboard summary module joins and filters records before aggregation. Settings changes rebuild the summary on render.
 - `src/tests` contains Vitest suites. Run all checks from the repository root.
 
-The npm override selects Rollup's WebAssembly implementation because Windows Application Control rejected the native binary on the development machine. Vite groups chart, validation and framework dependencies separately. Fonts are bundled locally.
+The direct rollup development alias and matching npm override select @rollup/wasm-node for Vite and the lockfile because Windows Application Control rejected the native binary on the development machine. Vite groups chart, validation and framework dependencies separately. Fonts are bundled locally.
 
 ## Workstation revision
 
@@ -23,3 +23,9 @@ Version 4 retains version 3 editable records and preferences, replacing only the
 ## Phase 4
 
 Energy and Scenarios reuse workstation controls and the existing monthly exposure editor. The sustainability module calculates estimates, group totals, design points, annual comparisons and portfolio potential. Operations Center shares the same estimate and proposal selection functions. Saved scenarios use the existing validated store. No new service or storage key is required.
+
+## Phase 5
+
+Engineering Studio uses the existing hash route and workstation components. Studio selects the equipment and investigation via query parameters. Bridge connects filtered workspaces and individual record rows to the evidence map. Source links restore the equipment and relevant tab. The diagram represents membership by equipment ID. Explicit relationships such as orderId, hazardId and action source remain on the inspected records.
+
+The pure engineering/studio module joins source tables, applies deterministic rules and resolves Phase 4 duties. engineering/decision compares matched periods, rates proposals and derives study conclusions. Shared reliability helpers provide the same half-year comparison to Studio and Reliability Lab. Evidence, Comparison and Workflow present these results and pass edits through the common Zod and Zustand boundary. The React views store no copies of source records. The case definitions supply questions, proposed actions and assumptions only. The existing version 4 envelope accepts earlier saves with no investigations.

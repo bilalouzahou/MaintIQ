@@ -1,3 +1,4 @@
+import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { asOf } from "../../app/config";
 import { checklist } from "../../data/safety";
@@ -241,7 +242,7 @@ export function Reports({ rows }: { rows: Incident[] }) {
         "Root causes and actions",
       ]}
       rows={rows.map((r) => [
-        r.id,
+        <RecordLink row={r} table="incidents" />,
         tag(r.assetId),
         r.date,
         r.nearMiss ? "Near miss" : "Incident",
@@ -289,7 +290,7 @@ export function Inspections({ rows }: { rows: SafetyInspection[] }) {
         rows={rows.map((r) => {
           const c = compliance(r.items);
           return [
-            r.id,
+            <RecordLink row={r} table="inspections" />,
             tag(r.assetId),
             r.date,
             <>

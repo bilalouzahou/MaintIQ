@@ -1,3 +1,4 @@
+import { RecordLink } from "../studio/Bridge";
 import { asOf } from "../../app/config";
 import {
   statuses,
@@ -181,7 +182,7 @@ export function Actions({ rows }: { rows: Action[] }) {
         "Update",
       ]}
       rows={rows.map((a) => [
-        a.id,
+        <RecordLink row={a} table="actions" />,
         tag(a.assetId),
         [a.source, a.sourceId, a.itemId].join(" "),
         a.type + " · " + a.action,

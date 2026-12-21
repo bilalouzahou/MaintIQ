@@ -387,6 +387,117 @@ function validExposure(
     );
   });
 }
+export const sources = [
+  "measurements",
+  "failures",
+  "orders",
+  "tasks",
+  "fmea",
+  "hazards",
+  "risks",
+  "controls",
+  "incidents",
+  "inspections",
+  "actions",
+  "energy",
+  "scenarios",
+] as const;
+export const criteria = [
+  "Safety urgency",
+  "Reliability impact",
+  "Energy potential",
+  "Financial benefit",
+  "Feasibility",
+] as const;
+export const ratingsSchema = z
+  .array(z.number().int().min(0).max(4).nullable())
+  .length(criteria.length);
+export const weightsSchema = z
+  .array(quantity.max(100))
+  .length(criteria.length)
+  .refine((w) => w.some(Boolean), "At least one positive weight required");
+export const forecastFields = {
+  events: "Failures",
+  repairs: "Completed corrective repairs",
+  active: "Active repair (h)",
+  down: "Total downtime (h)",
+  amount: "Maintenance (EUR)",
+  vibration: "Mean vibration (mm/s)",
+};
+export const Forecast = z
+  .object({
+    period: z.number().int().positive().max(12),
+    hours: quantity.positive().max(8760),
+    events: quantity.int(),
+    repairs: quantity.int(),
+    active: quantity,
+    down: quantity,
+    amount: quantity,
+    vibration: quantity,
+  })
+  .refine(
+    (v) =>
+      v.active <= v.down &&
+      (v.repairs > 0 || v.active === 0) &&
+      v.hours + v.down <= 8760,
+    "Check repair count, durations and calendar capacity",
+  );
+export type Forecast = z.infer<typeof Forecast>;
+export const Intervention = z
+  .object({
+    id,
+    problem: text,
+    evidence: text,
+    action: text,
+    domains: text,
+    assumptions: text,
+    cost: quantity.nullable(),
+    maintenance: text,
+    reliability: text,
+    safety: text,
+    energy: text,
+    environment: text,
+    status: z.enum(["Proposed", "Implemented"]),
+    verification: z.string(),
+    actionId: id.optional(),
+    scenarioId: id.optional(),
+    forecast: Forecast.optional(),
+    ratings: ratingsSchema,
+  })
+  .refine(
+    (p) => p.status === "Implemented" || !p.verification,
+    "Implement before documenting verification",
+  );
+export const Investigation = z
+  .object({
+    ...record,
+    title: text,
+    problem: text,
+    period: z.enum(["3", "6", "12"]),
+    evidence: z.array(text),
+    findings: text,
+    causes: text,
+    weights: weightsSchema.optional(),
+    proposals: list(Intervention),
+    selected: id.optional(),
+    justification: z.string(),
+    assumptions: text,
+    limitations: text,
+    conclusion: z.string(),
+    status: z.enum(["Open", "Review", "Closed"]),
+    created: z.iso.datetime(),
+    modified: z.iso.datetime(),
+  })
+  .refine(
+    (i) =>
+      i.modified >= i.created &&
+      (!i.selected || i.proposals.some((p) => p.id === i.selected)) &&
+      (!i.selected || i.justification.trim()) &&
+      (i.status !== "Closed" || i.conclusion.trim()),
+    "Check dates, justify selections and provide a closing conclusion",
+  );
+export type Investigation = z.infer<typeof Investigation>;
+export type Intervention = z.infer<typeof Intervention>;
 export const Dataset = z
   .object({
     facilities: list(Facility),
@@ -404,6 +515,7 @@ export const Dataset = z
     actions: list(CorrectiveAction),
     energy: list(EnergyRecord),
     scenarios: list(EfficiencyScenario),
+    investigations: list(Investigation).default([]),
   })
   .refine(
     ({ facilities, assets, ...tables }) =>
@@ -517,6 +629,28 @@ export const Dataset = z
         ),
       ),
     "Check action source, date and equipment. Keep linked findings and causes. Only one action per type per finding.",
+  )
+  .refine(
+    (d) =>
+      d.investigations.every((i) => {
+        const keys = new Set(
+          sources.flatMap((k) =>
+            d[k]
+              .filter((r) => r.assetId === i.assetId)
+              .map((r) => k + "/" + r.id),
+          ),
+        );
+        return (
+          i.evidence.every((key) => keys.has(key)) &&
+          i.proposals.every(
+            (p) =>
+              keys.has(p.evidence) &&
+              (!p.actionId || keys.has("actions/" + p.actionId)) &&
+              (!p.scenarioId || keys.has("scenarios/" + p.scenarioId)),
+          )
+        );
+      }),
+    "Keep linked Studio evidence on the same asset. Edit the investigation before removing records.",
   )
   .refine(
     (d) => validExposure(d.assets, d.energy, d.orders),

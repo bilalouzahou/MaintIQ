@@ -1,3 +1,4 @@
+import { Bridge, useScope } from "../studio/Bridge";
 import { compliance, score, priority } from "../../engineering/safety";
 import { useState } from "react";
 import { defaultLimits, Asset, specs } from "../../models";
@@ -130,7 +131,8 @@ function AssetEditor({ a, done }: { a?: Asset; done: (id: string) => void }) {
 }
 function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
   const d = useStore((s) => s.data);
-  const [tab, set] = useState(0);
+  const initial = useScope(3);
+  const [tab, set] = useState(initial.tab);
   const limits = useStore((s) => s.settings.risk);
   const matches = (r: { assetId: string }) => r.assetId === a.id;
   const linked = Object.values(d).some((rows) =>
@@ -162,6 +164,7 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
           </Editor>
         )}
       </div>
+      <Bridge id={a.id} />
       <Tabs
         names={[
           "Technical profile",
@@ -323,8 +326,9 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
   );
 }
 export function Explorer() {
+  const scopeFromStudio = useScope(3);
   const d = useStore((s) => s.data);
-  const [id, select] = useState(""),
+  const [id, select] = useState(scopeFromStudio.id),
     [q, search] = useState(""),
     [scope, change] = useState<Record<string, string>>({});
   const rows = d.assets.filter(

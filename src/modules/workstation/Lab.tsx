@@ -1,3 +1,5 @@
+import { RecordLink } from "../studio/Bridge";
+import { Bridge, useScope } from "../studio/Bridge";
 import { Linked } from "./Actions";
 import { Fmea } from "./Fmea";
 import {
@@ -267,7 +269,7 @@ function Failures({
             .map((f) => [
               f.date,
               tag(f.assetId),
-              f.id,
+              <RecordLink row={f} table="failures" />,
               f.cause,
               f.orderId ?? "Unlinked",
               <FailureEditor key={f.id} row={f} asset={f.assetId} />,
@@ -286,10 +288,11 @@ function Failures({
   );
 }
 export function Lab() {
+  const scopeFromStudio = useScope(4);
   const d = useStore((s) => s.data);
-  const [tab, set] = useState(0),
+  const [tab, set] = useState(scopeFromStudio.tab),
     [facility, site] = useState(""),
-    [asset, select] = useState(""),
+    [asset, select] = useState(scopeFromStudio.id),
     [span, windowSize] = useState("12");
   const choices = d.assets.filter(
     (a) => !facility || a.facilityId === facility,
@@ -300,6 +303,7 @@ export function Lab() {
   return (
     <div className="desk">
       <h1>Reliability Lab</h1>
+      <Bridge id={asset} />
       <Tabs
         index={tab}
         set={set}

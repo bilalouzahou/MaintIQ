@@ -1,3 +1,4 @@
+import { Bridge } from "../studio/Bridge";
 import { compliance } from "../../engineering/safety";
 import { useState } from "react";
 import { Activity, TriangleAlert, Wrench, Crosshair } from "lucide-react";
@@ -53,6 +54,7 @@ export function Inspector({
           </span>
         </div>
         <p>{d.facilities.find((f) => f.id === asset.facilityId)?.name}</p>
+        <Bridge id={asset.id} />
         <dl>
           <dt>Operating status</dt>
           <dd>{asset.status}</dd>

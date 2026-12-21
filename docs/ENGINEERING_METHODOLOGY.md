@@ -79,3 +79,45 @@ LAT-001 starts with a reachable chuck during run-down despite a partial guard. H
 PMP-001 links coupling faults and elevated vibration to possible bearing degradation. FM-0 starts at 9 × 7 × 5 = 315. After WO-21 the illustrative review lowers occurrence to 3, giving 135. Detection stays at 5. HZ-0 separately considers unexpected motion during service. Drive isolation and stored pressure checks in SI-0 support 4 × 5 = 20 to 2 × 5 = 10. Neither comparison proves causation.
 
 Compliance pools compliant checks divided by compliant plus non-compliant checks, multiplied by 100. Completion counts all outcomes except unassessed over all items. Two compliant, one failed, one inapplicable and one unassessed give 66.67% compliance and 80% completion. Empty denominators are unavailable. A fully recorded inspection can still fail. Actions without completion are pending and overdue only if due before 2025-12-31. Implementation requires a date and evidence. Verified and closed statuses require effectiveness review.
+
+## Phase 5 integrated investigation
+
+Start with the equipment ID. Inspect technical duty, exposure, failures, work, FMEA, hazards, reviews and estimated energy together. An equipment link identifies shared context. A failure's order or a corrective action's source documents a specific relationship. Similar dates or trends alone cannot establish causation. Test potential causes independently.
+
+The analysis window covers the final 3, 6 or 12 months of 2025. Studies use all 12. Latest channels, current registers, due dates and annual alternatives are independent of this filter. Findings use the reference date unless tied to a dated sample. Missing samples cannot trigger limits. No recorded events does not establish a complete event history.
+
+### Finding rules
+
+| Finding | Trigger and interpretation |
+|---|---|
+| Channel limit | Latest available sample reaches its asset warning or critical threshold, inclusive. Critical takes precedence. Hours use monthly logs. |
+| Recurring failures | At least two events in the window. Review cause groups before inferring a repeated mechanism. |
+| Extended downtime | Started orders total at least 24 hours in the window, including planned work. |
+| Overdue preventive work | Incomplete preventive task due strictly before the reference date. |
+| Availability decline | H2 observed availability below H1 with complete equal positive exposure and installation by January 1. |
+| Elevated current or residual risk | Greater of active and residual score reaches the configured high or critical cutoff. A proposed higher residual warrants scrutiny too. |
+| Effectiveness pending | Assessment or any control lacks Verified status. |
+| Serious failure mode | Active severity at least 9 or active RPN at the critical setting or above. Verified or closed recommendation activates revised ratings. Severe consequences remain visible even after verification. |
+| Inspection follow-up | At least one failed item lacks a verified or closed corrective action for that inspection and item. |
+| Overdue action | Incomplete action due before the reference date. Urgent maps to critical, others to high. |
+| Potential electricity savings | Proposed annual scenario with positive baseline minus alternative kWh. Use saved duties or all twelve logs and positive hours and loads on both sides. Check net savings separately. |
+
+All cutoffs are demonstration choices. The dataset lacks a measured useful-output history, so there is no inferred specific-energy fault or confirmed leak. Nameplate indicators describe design conditions.
+
+### Comparisons and cases
+
+Change equals comparison minus baseline. Relative change divides by the nonzero baseline and multiplies by 100. Availability differences use percentage points. RPN and risk differences use score units only. Energy savings use the opposite sign convention, baseline minus alternative. Annual savings and payback follow the Phase 4 calculations. A scenario linked to an intervention supplies its investment, avoiding double counting.
+
+- PMP-001 uses two six-month windows and the service history above. New demonstration records describe bearing housing vibration on three coupling and seal jobs. Existing local histories remain unchanged. Bearing degradation is an FMEA hypothesis. The data do not prove three bearing failures. The separate flow-trimming estimate cannot be credited to realignment.
+- CMP-001 compares logged input with proposed duty at assumed equal useful air volume, pressure and quality. A lower load may instead reflect reduced service. Verify delivery, stored-energy hazards and maintenance implications before drawing an efficiency conclusion.
+- LAT-001 compares the guarding ratings and checks the assessment, verified action and SI-5 guarding item. Spindle wear is a separate FMEA issue. A lower score or a simulated check cannot certify conformity.
+
+Optional reliability estimates supply explicit failure and repair counts, active repair time, total downtime, maintenance expense and mean vibration. Shared MTBF, MTTR and availability formulas apply at unchanged exposure. Active repair cannot exceed downtime. Downtime plus exposure must fit the calendar since installation. Changes to exposure or period invalidate the comparison until reviewed. Similar service and sampling remain assumptions. Verification notes document a user's review. They cannot convert estimates into measurements.
+
+### Multi-criteria decision analysis
+
+Rate each option independently for safety urgency, reliability improvement, energy savings, financial benefit and implementation feasibility. Use 0 negligible, 1 low, 2 moderate, 3 high and 4 very high. For feasibility a high rating means easier execution. Record evidence, trade-offs and uncertainty in assumptions. These subjective judgments use a linear scale for teaching. Raw risk scores, EUR and operating hours are never added.
+
+Each weight is between 0 and 100 with a positive sum. Divide each by that sum. Contribution in points equals 100 × normalized weight × rating / 4. Sum the contributions and compare against equal weights. Ratings of 0, 1, 2, 3 and 4 yield 50 with equal weights and 100 with all weight on feasibility. This sensitivity illustrates how preferences can change the result. Missing ratings suppress totals. Every high or critical safety finding suspends totals for the equipment regardless of weights. A human must review safety separately even when no rule fires.
+
+IndustrialOps is a synthetic portfolio prototype. It cannot provide live industrial control, certified safety assessment, autonomous decisions or permission to operate.

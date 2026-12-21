@@ -1,3 +1,4 @@
+import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { EfficiencyScenario, type Asset } from "../../models";
 import { compare, resolve, type Case } from "../../engineering/sustainability";
@@ -219,10 +220,19 @@ export function Opportunities({
         ]}
         rows={cases.map((p) => {
           const r = compare(p);
+          const linked = d.investigations.some(
+            (i) =>
+              i.evidence.includes("scenarios/" + p.id) ||
+              i.proposals.some(
+                (o) =>
+                  o.scenarioId === p.id || o.evidence === "scenarios/" + p.id,
+              ),
+          );
           return [
             tag(p.assetId),
             <details>
               <summary>{p.description}</summary>
+              <RecordLink row={p} table="scenarios" />
               {p.assumptions} · {p.plan ? "Saved inputs" : "Linked to logs"}
             </details>,
             p.status,
@@ -236,6 +246,8 @@ export function Opportunities({
               </Button>{" "}
               <Button
                 variant="outline"
+                disabled={linked}
+                title={linked ? "Unlink from Studio before removal" : undefined}
                 onClick={() => {
                   if (confirm("Delete " + p.description + "?"))
                     commit({
@@ -244,7 +256,7 @@ export function Opportunities({
                     });
                 }}
               >
-                Delete
+                {linked ? "Linked in Studio" : "Delete"}
               </Button>
             </>,
           ];

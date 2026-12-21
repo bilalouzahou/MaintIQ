@@ -858,3 +858,27 @@
 [data-band="Critical"] {
   --band: var(--red);
 }
+.studio a,
+.studio button.badge {
+  color: var(--accent);
+}
+.studio button.badge[aria-pressed="true"] {
+  background: var(--water);
+}
+.studio a:hover,
+.studio-links a:hover {
+  text-decoration: underline;
+}
+.studio,
+.studio-links {
+  overflow-wrap: anywhere;
+}
+.studio .station {
+  font-size: var(--label-size);
+}
+.studio .toolbar {
+  flex-wrap: wrap;
+}
+.studio .toolbar > * {
+  max-width: 100%;
+}

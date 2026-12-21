@@ -109,6 +109,7 @@ export function readings(d: Dataset, a: Asset, key: Metric) {
           .map((e) => ({ date: e.month, value: e.hours }))
       : d.measurements
           .filter((m) => m.assetId === a.id && m[key] != null)
+          .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
           .map((m) => ({ date: m.timestamp.slice(0, 10), value: m[key]! }));
   return points.sort((x, y) => x.date.localeCompare(y.date));
 }
@@ -128,17 +129,20 @@ export function thresholdAlerts(d: Dataset, a: Asset) {
 }
 export function pumpStudy(d: Dataset) {
   const pump = d.assets.find((a) => a.id === "PMP-001");
-  if (!pump) return [];
+  return pump ? halfYears(d, pump) : [];
+}
+export function meanSample(d: Dataset, a: Asset, period: string[]) {
+  const samples = readings(d, a, "vibrationMmS").filter((m) =>
+    period.includes(m.date.slice(0, 7)),
+  );
+  return samples.length ? sum(samples, (m) => m.value) / samples.length : null;
+}
+export function halfYears(d: Dataset, pump: Asset) {
   return [months.slice(0, 6), months.slice(6)].map((period) => {
-    const samples = readings(d, pump, "vibrationMmS").filter((r) =>
-      period.includes(r.date.slice(0, 7)),
-    );
     return {
       ...reliability(d, [pump], period),
       period: period[0] + " – " + period[5],
-      vibration: samples.length
-        ? sum(samples, (r) => r.value) / samples.length
-        : null,
+      vibration: meanSample(d, pump, period),
     };
   });
 }

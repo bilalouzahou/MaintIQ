@@ -39,6 +39,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
+    "rollup": "npm:@rollup/wasm-node@^4.71.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0",
@@ -47,6 +48,6 @@
   },
   "private": true,
   "overrides": {
-    "rollup": "npm:@rollup/wasm-node@4"
+    "rollup": "$rollup"
   }
 }

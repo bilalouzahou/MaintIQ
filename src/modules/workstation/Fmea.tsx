@@ -1,3 +1,4 @@
+import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { useStore, commit } from "../../store";
 import { classify } from "../../engineering";
@@ -166,7 +167,7 @@ export function Fmea({ assets }: { assets: Asset[] }) {
           "Remove",
         ]}
         rows={rows.map(({ f, a, high, initial, residual, level }) => [
-          f.id,
+          <RecordLink row={f} table="fmea" />,
           tag(f.assetId),
           <>
             {f.mode}

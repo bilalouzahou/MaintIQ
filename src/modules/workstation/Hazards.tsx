@@ -1,3 +1,4 @@
+import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { asOf } from "../../app/config";
 import {
@@ -364,7 +365,7 @@ export function Hazards({ rows }: { rows: Hazard[] }) {
       rows={rows.map((h) => {
         const r = d.risks.find((r) => r.hazardId === h.id)!;
         return [
-          h.id,
+          <RecordLink row={h} table="hazards" />,
           tag(h.assetId || h.location),
           h.category,
           h.description,
