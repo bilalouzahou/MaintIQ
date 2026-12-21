@@ -10,48 +10,38 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import { useState } from "react";
-import {
-  Sun,
-  Moon,
-  PanelLeft,
-  AudioWaveform,
-  CalendarDays,
-} from "lucide-react";
+import { Simulation } from "./Simulation";
+import { Sun, Moon } from "lucide-react";
 import { useStore, configure } from "../../store";
 import { workspaces } from "../../app/navigation";
 import { Button } from "../ui/button";
 import { Dashboard } from "../../modules/dashboard/Dashboard";
 import { Preferences } from "../../modules/settings/Preferences";
-import { asOf } from "../../app/config";
 export function Shell() {
   const { settings: s, notice } = useStore();
-  const [expanded, set] = useState(false);
   const { pathname } = useLocation();
   const active = workspaces.find((w) => w.path === pathname);
   return (
-    <div
-      className={
-        "shell " + (s.dark ? "dark " : "") + (expanded ? "expanded" : "")
-      }
-      onKeyDown={(e) => {
-        if (e.key === "Escape") set(false);
-      }}
-    >
+    <div className={s.dark ? "shell dark" : "shell"}>
       <title>{s.name + " · " + active?.title}</title>
       <header>
         <div className="mark">
-          <AudioWaveform size={26} />
+          <svg
+            width="34"
+            viewBox="0 0 36 36"
+            aria-hidden="true"
+            fill="currentColor"
+          >
+            <path
+              fillRule="evenodd"
+              d="M18 1 33 9.5v17L18 35 3 26.5v-17ZM18 6 7 12v12l11 6 11-6V12Z"
+            />
+            <path d="M11 14l5-3v15l-5-3zm9-3 5 3v9l-5 3z" />
+          </svg>
         </div>
         <strong>{s.name}</strong>
         <span className="crumb">{active?.title}</span>
-        <span className="sim">
-          <i /> Simulation
-        </span>
-        <time>
-          <CalendarDays size={14} />
-          {asOf}
-        </time>
+        <Simulation />
         <Button
           variant="ghost"
           aria-label="Switch theme"
@@ -62,32 +52,14 @@ export function Shell() {
         </Button>
       </header>
       <nav aria-label="Workspaces">
-        <button
-          title="Toggle navigation labels"
-          aria-expanded={expanded}
-          onClick={() => set(!expanded)}
-        >
-          <PanelLeft />
-          <span>Workspaces</span>
-        </button>
         {workspaces.map(({ title, icon: Icon, path }) => (
-          <NavLink
-            onClick={() => set(false)}
-            key={path}
-            to={path}
-            title={title}
-            aria-label={title}
-          >
+          <NavLink key={path} to={path} title={title} aria-label={title}>
             <Icon />
             <span>{title}</span>
           </NavLink>
         ))}
       </nav>
-      <main
-        onClick={() => {
-          if (expanded) set(false);
-        }}
-      >
+      <main key={pathname}>
         {notice && <p role="alert">{notice}</p>}
         <Routes>
           <Route path="/studio" element={<Studio />} />

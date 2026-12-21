@@ -1,3 +1,4 @@
+import { Compare } from "../../components/visual/Instruments";
 import { Differences } from "./Comparison";
 import {
   Forecast,
@@ -313,6 +314,13 @@ export function Options({ x, file }: FileProps) {
               {value(plan?.result?.net ?? null, "EUR/year")} · Payback{" "}
               {value(plan?.result?.years ?? null, "years")}
             </p>
+            {plan?.result && (
+              <Compare
+                before={plan.result.base}
+                after={plan.result.next}
+                unit="kWh/year"
+              />
+            )}
             {p.forecast && (
               <>
                 <h3>Recorded baseline → synthetic estimate</h3>
@@ -409,6 +417,26 @@ export function Matrix({ x, file }: FileProps) {
           )),
         ])}
       />
+      <section className="stages">
+        {file.proposals.map((p) => {
+          const score = decision(p.ratings, weights, hold).score;
+          return (
+            <label key={p.id}>
+              {p.action}
+              {score === null ? (
+                <small>
+                  {hold ? "Safety review required" : "Missing ratings"}
+                </small>
+              ) : (
+                <>
+                  <progress max={100} value={score} />
+                  {value(score)} / 100
+                </>
+              )}
+            </label>
+          );
+        })}
+      </section>
       <Grid
         headers={["Option", "Equal / 100", "Adjusted / 100", "Review"]}
         rows={file.proposals.map((p) => [

@@ -1,3 +1,4 @@
+import { Compare, Focus } from "../../components/visual/Instruments";
 import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { useStore, commit } from "../../store";
@@ -130,6 +131,9 @@ export function Fmea({ assets }: { assets: Asset[] }) {
           (filter === "High severity" && r.high)),
     )
     .sort((a, b) => Number(b.high) - Number(a.high) || b.initial - a.initial);
+  const [selected, pick] = useState("");
+  const item = rows.find((r) => r.f.id === selected) ?? rows[0];
+  const machine = assets.find((a) => a.id === item?.f.assetId);
   return (
     <article>
       <h2>FMEA / AMDEC</h2>
@@ -152,6 +156,30 @@ export function Fmea({ assets }: { assets: Asset[] }) {
         />
         <AnalysisEditor assets={assets} />
       </div>
+      {item && machine && (
+        <div className="pair">
+          <Focus asset={machine} />
+          <div>
+            <select
+              aria-label="Compare failure modes"
+              value={item.f.id}
+              onChange={(e) => pick(e.target.value)}
+            >
+              {rows.map(({ f }) => (
+                <option key={f.id} value={f.id}>
+                  {f.assetId} · {f.mode}
+                </option>
+              ))}
+            </select>
+            <Compare
+              before={item.initial}
+              after={item.residual}
+              label="Initial → residual RPN"
+            />
+            <p>{item.a.action}</p>
+          </div>
+        </div>
+      )}
       <Grid
         headers={[
           "ID",

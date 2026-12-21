@@ -1,3 +1,4 @@
+import { Focus, Links } from "../../components/visual/Instruments";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useStore } from "../../store";
@@ -151,9 +152,15 @@ export function Studio() {
           {cases && study && (
             <article>
               <h2>{study.title}</h2>
-              <p>{study.problem}</p>
-              <h3>Method and operating assumptions</h3>
-              <p>{study.method}</p>
+              <Links
+                nodes={[
+                  { name: "Problem", detail: study.problem },
+                  { name: "Method and assumptions", detail: study.method },
+                  { name: "Intervention", detail: study.action },
+                ]}
+              >
+                <Focus asset={x.a} />
+              </Links>
               {study.category !== x.a.category && (
                 <p role="alert">
                   Asset category changed. Original study assumptions require
@@ -162,15 +169,14 @@ export function Studio() {
               )}
             </article>
           )}
+          {tab === 0 && <Network x={x} />}
           {tab === 0 && file && <Notes file={file} />}
           {(tab === 0 || cases) && <Profile x={x} />}
           {tab === 1 && params.has("record") && (
             <Network key={params.get("record")} x={x} />
           )}
           {(tab === 1 || cases) && <Findings x={x} />}
-          {(tab === 0 || (tab === 1 && !params.has("record")) || cases) && (
-            <Network x={x} />
-          )}
+          {((tab === 1 && !params.has("record")) || cases) && <Network x={x} />}
           {cases && study && (
             <article>
               <h2>Proposed intervention</h2>
@@ -179,7 +185,11 @@ export function Studio() {
           )}
           {(tab === 2 || tab === 3) &&
             (!file ? (
-              <p>Create an investigation to save and evaluate interventions.</p>
+              <Focus asset={x.a}>
+                <p>
+                  Create an investigation to save and evaluate interventions.
+                </p>
+              </Focus>
             ) : tab === 2 ? (
               <Options file={file} x={x} />
             ) : (

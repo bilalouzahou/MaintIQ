@@ -1,3 +1,4 @@
+import { Focus } from "../../components/visual/Instruments";
 import { Bridge } from "../studio/Bridge";
 import { compliance } from "../../engineering/safety";
 import { useState } from "react";
@@ -46,18 +47,10 @@ export function Inspector({
         Equipment inspector <small>{asset.id}</small>
       </h2>
       <section>
-        <div className="flex justify-between items-center gap-1">
-          <strong>{asset.name}</strong>
-          <span className="badge" data-state={asset.condition}>
-            <i />
-            {asset.condition}
-          </span>
-        </div>
+        <Focus asset={asset} />
         <p>{d.facilities.find((f) => f.id === asset.facilityId)?.name}</p>
         <Bridge id={asset.id} />
         <dl>
-          <dt>Operating status</dt>
-          <dd>{asset.status}</dd>
           <dt>Rated power</dt>
           <dd>
             <span className="rated">

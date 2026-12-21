@@ -1,3 +1,5 @@
+import { Detail } from "../../components/visual/Instruments";
+import { Equipment } from "../../components/visual/Equipment";
 import { useState } from "react";
 import {
   Activity,
@@ -79,41 +81,43 @@ function Strip({ r }: { r: Result }) {
 function Trends({ r }: { r: Result }) {
   return (
     <>
-      <article className="readings">
-        {Object.entries({
-          MTBF: quantity(format(r.mtbf), "h"),
-          MTTR: quantity(format(r.mttr), "h"),
-          "Under maintenance": r.assets.filter(
-            (a) => a.status === "Maintenance",
-          ).length,
-          "Open incidents": r.open,
-          "Pending actions": r.pending,
-          "Est. consumption": quantity(format(r.total, 6), "kWh"),
-          "Est. cost": (
-            <>
-              <span className="unit">€</span>
-              {format(r.cost)}
-            </>
-          ),
-          "Est. emissions":
-            r.carbon !== null && r.carbon >= 1000
-              ? quantity(format(r.carbon / 1000), "t CO₂e")
-              : quantity(format(r.carbon, 6), "kg CO₂e"),
-          "Potential annual savings": quantity(format(r.annual, 6), "kWh"),
-        }).map(([name, value]) => (
-          <div
-            key={name}
-            title={
-              name === "Est. emissions"
-                ? format(r.carbon, 6) + " kg CO₂e"
-                : undefined
-            }
-          >
-            {name}
-            <b>{value}</b>
-          </div>
-        ))}
-      </article>
+      <Detail title="Supporting indicators and estimates">
+        <article className="readings">
+          {Object.entries({
+            MTBF: quantity(format(r.mtbf), "h"),
+            MTTR: quantity(format(r.mttr), "h"),
+            "Under maintenance": r.assets.filter(
+              (a) => a.status === "Maintenance",
+            ).length,
+            "Open incidents": r.open,
+            "Pending actions": r.pending,
+            "Est. consumption": quantity(format(r.total, 6), "kWh"),
+            "Est. cost": (
+              <>
+                <span className="unit">€</span>
+                {format(r.cost)}
+              </>
+            ),
+            "Est. emissions":
+              r.carbon !== null && r.carbon >= 1000
+                ? quantity(format(r.carbon / 1000), "t CO₂e")
+                : quantity(format(r.carbon, 6), "kg CO₂e"),
+            "Potential annual savings": quantity(format(r.annual, 6), "kWh"),
+          }).map(([name, value]) => (
+            <div
+              key={name}
+              title={
+                name === "Est. emissions"
+                  ? format(r.carbon, 6) + " kg CO₂e"
+                  : undefined
+              }
+            >
+              {name}
+              <b>{value}</b>
+            </div>
+          ))}
+        </article>
+      </Detail>
       <div className="charts">
         <Trend
           title="Estimated energy"
@@ -306,7 +310,11 @@ export function Dashboard() {
                 {r.attention.map((a) => (
                   <tr key={a.id}>
                     <td>
-                      <button onClick={() => inspect(a.id)}>
+                      <button
+                        className="miniature"
+                        onClick={() => inspect(a.id)}
+                      >
+                        <Equipment asset={a} />
                         <span className="asset-id">{a.id}</span>
                       </button>
                     </td>

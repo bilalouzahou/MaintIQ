@@ -1,3 +1,5 @@
+import { Equipment } from "../../components/visual/Equipment";
+import { Path, Focus, Detail } from "../../components/visual/Instruments";
 import { Bridge, useScope } from "../studio/Bridge";
 import { useState } from "react";
 import { months } from "../../app/config";
@@ -248,6 +250,73 @@ export function Energy() {
         <p>No matching equipment.</p>
       ) : tab < 2 ? (
         <>
+          {equipment.length > 0 && (
+            <article>
+              <h2>
+                {carbon
+                  ? "Emissions by electrical load"
+                  : "Electricity distribution"}{" "}
+                · {id ? "Equipment" : "Top four loads"}
+              </h2>
+              <div className="power-map technical-stage">
+                <div>
+                  <small>Estimated input</small>
+                  <strong>{value(t.kWh, "kWh")}</strong>
+                  {carbon && <p>× {s.factor} kg CO₂e/kWh</p>}
+                  {id && (
+                    <button className="badge" onClick={() => focus("")}>
+                      Clear asset filter
+                    </button>
+                  )}
+                </div>
+                <div>
+                  {equipment.slice(0, 4).map((group, i, list) => {
+                    const machine = byId.get(group.id);
+                    if (!machine) return null;
+                    const amount = carbon ? group.kg : group.kWh,
+                      total = carbon ? t.kg : t.kWh;
+                    const y = 50 + (list.length - 1 - 2 * i) * 50;
+                    return (
+                      <button
+                        key={machine.id}
+                        title={machine.name}
+                        onClick={() => (id ? view(2) : focus(machine.id))}
+                      >
+                        <svg
+                          className="branch"
+                          viewBox="0 0 120 100"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                        >
+                          <Path
+                            energy
+                            running={
+                              machine.status === "Operational" && amount > 0
+                            }
+                            d={`M0 ${y} C60 ${y} 60 50 120 50`}
+                          />
+                        </svg>
+                        <Equipment asset={machine} />
+                        <span>
+                          {group.id}
+                          <small>{machine.name}</small>
+                        </span>
+                        <span>
+                          <b>{value(amount, carbon ? "kg CO₂e" : "kWh")}</b>
+                          <progress value={amount} max={total || 1} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <small>
+                Bars show share of filtered total. Paths indicate simulated
+                operation only. Select equipment to{" "}
+                {id ? "model an improvement" : "inspect its logs"}.
+              </small>
+            </article>
+          )}
           <div className="strip">
             <div>
               Estimated consumption
@@ -323,12 +392,17 @@ export function Energy() {
               : chart("Monthly cost (EUR)", "eur")}
           </div>
           {comparison("assetId", "Equipment Pareto")}
-          {comparison("facility", "Facilities")}
-          {comparison("category", "Equipment categories")}
+          <Detail title="Facility and category breakdown">
+            {comparison("facility", "Facilities")}
+            {comparison("category", "Equipment categories")}
+          </Detail>
         </>
       ) : tab === 2 ? (
         <>
-          <Context a={a} period={months} />
+          <div className="pair">
+            <Focus asset={a} />
+            <Context a={a} period={months} />
+          </div>
           {editing && (
             <Button variant="outline" onClick={() => edit("")}>
               Start new scenario

@@ -1,3 +1,4 @@
+import { Compare } from "../../components/visual/Instruments";
 import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { EfficiencyScenario, type Asset } from "../../models";
@@ -11,6 +12,7 @@ function Results({ p }: { p: Case }) {
   return (
     <article>
       <h2>Annual comparison · modelled</h2>
+      <Compare before={r.base} after={r.next} unit="kWh" />
       <Grid
         headers={["Basis", "Baseline", "Improved", "Change"]}
         rows={(
@@ -236,7 +238,10 @@ export function Opportunities({
               {p.assumptions} · {p.plan ? "Saved inputs" : "Linked to logs"}
             </details>,
             p.status,
-            value(r.delta),
+            <>
+              <Compare before={r.base} after={r.next} unit="kWh" />
+              Savings {value(r.delta)}
+            </>,
             value(r.net),
             value(r.avoided),
             value(r.years),

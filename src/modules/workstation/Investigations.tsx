@@ -1,3 +1,4 @@
+import { Links, Timeline } from "../../components/visual/Instruments";
 import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { asOf } from "../../app/config";
@@ -228,51 +229,91 @@ export function ReportEditor({
   );
 }
 export function Reports({ rows }: { rows: Incident[] }) {
+  const [id, set] = useState("");
+  const incident = rows.find((r) => r.id === id) ?? rows[0];
   return (
-    <Grid
-      headers={[
-        "ID",
-        "Equipment",
-        "Date",
-        "Type",
-        "Event",
-        "Investigator",
-        "Status",
-        "Investigation",
-        "Root causes and actions",
-      ]}
-      rows={rows.map((r) => [
-        <RecordLink row={r} table="incidents" />,
-        tag(r.assetId),
-        r.date,
-        r.nearMiss ? "Near miss" : "Incident",
-        r.description,
-        r.investigator,
-        r.status,
-        <ReportEditor report={r} />,
-        r.whys
-          .filter((w) => w.cause)
-          .map((w) => (
-            <div key={w.id}>
-              {w.cause}
-              <Linked
-                link={{
-                  source: "incidents",
-                  sourceId: r.id,
-                  assetId: r.assetId,
-                  itemId: w.id,
-                }}
-                description={"Address " + w.cause}
-              />
-            </div>
-          )),
-      ])}
-    />
+    <>
+      {incident && (
+        <Links
+          nodes={[
+            { name: "Event", detail: incident.description },
+            ...incident.whys
+              .filter((w) => w.cause)
+              .map((w, i) => ({ name: "Why " + (i + 1), detail: w.cause })),
+            {
+              name: "Investigation",
+              detail: incident.investigator + " · " + incident.status,
+            },
+          ]}
+        >
+          <select
+            aria-label="Inspect incident"
+            value={incident.id}
+            onChange={(e) => set(e.target.value)}
+          >
+            {rows.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.date} · {r.assetId} · {r.id}
+              </option>
+            ))}
+          </select>
+          <p>{incident.description}</p>
+        </Links>
+      )}
+      <Grid
+        headers={[
+          "ID",
+          "Equipment",
+          "Date",
+          "Type",
+          "Event",
+          "Investigator",
+          "Status",
+          "Investigation",
+          "Root causes and actions",
+        ]}
+        rows={rows.map((r) => [
+          <RecordLink row={r} table="incidents" />,
+          tag(r.assetId),
+          r.date,
+          r.nearMiss ? "Near miss" : "Incident",
+          r.description,
+          r.investigator,
+          r.status,
+          <ReportEditor report={r} />,
+          r.whys
+            .filter((w) => w.cause)
+            .map((w) => (
+              <div key={w.id}>
+                {w.cause}
+                <Linked
+                  link={{
+                    source: "incidents",
+                    sourceId: r.id,
+                    assetId: r.assetId,
+                    itemId: w.id,
+                  }}
+                  description={"Address " + w.cause}
+                />
+              </div>
+            )),
+        ])}
+      />
+    </>
   );
 }
 export function Inspections({ rows }: { rows: SafetyInspection[] }) {
   return (
     <>
+      <Timeline
+        title="Inspection history"
+        items={rows.map((r) => ({
+          date: r.date,
+          label: r.assetId,
+          detail:
+            r.id + " · " + compliance(r.items).failed.length + " failed checks",
+        }))}
+      />
       <p>
         Compliance counts assessed applicable items only. Completion counts all
         recorded outcomes except “Not assessed”.
@@ -294,6 +335,7 @@ export function Inspections({ rows }: { rows: SafetyInspection[] }) {
             tag(r.assetId),
             r.date,
             <>
+              <progress max={100} value={c.completion ?? 0} />{" "}
               {value(c.completion, "%")}{" "}
               {c.complete ? "Complete" : "Incomplete"}
             </>,

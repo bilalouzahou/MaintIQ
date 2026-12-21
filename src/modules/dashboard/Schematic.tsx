@@ -1,3 +1,5 @@
+import { Equipment } from "../../components/visual/Equipment";
+import { Path } from "../../components/visual/Instruments";
 import { useState } from "react";
 import { Minus, Plus, Scan, Waypoints } from "lucide-react";
 import type { Asset } from "../../models";
@@ -12,75 +14,6 @@ const stations: [string, number, number][] = [
   ["HEX-002", 419, 332],
   ["MTR-002", 725, 332],
 ];
-function SymbolBody({ category }: { category: string }) {
-  switch (category) {
-    case "Pump":
-      return (
-        <>
-          <path d="M-31 24H31L23 17H-23Z M0 -22H35V-10H16" />
-          <circle r="22" />
-          <circle r="15" />
-          <circle r="4" fill="currentColor" />
-          {[0, 90, 180, 270].map((a) => (
-            <path
-              key={a}
-              transform={"rotate(" + a + ")"}
-              d="M0 -4Q10 -6 8 -13"
-              fill="none"
-            />
-          ))}
-          <path d="M-26 -8V8 M-31 -8V8 M31 -26V-6" />
-        </>
-      );
-    case "Heat exchanger":
-      return (
-        <>
-          <rect x="-38" y="-25" width="76" height="50" rx="5" />
-          <path d="M-31 0H-23L-15 -16L-5 16L5 -16L15 16L23 0H31" fill="none" />
-          {[-31, 31].map((x) => (
-            <path key={x} d={`M${x} -29v58`} />
-          ))}
-        </>
-      );
-    case "Cooling":
-      return (
-        <>
-          <rect x="-47" y="-24" width="94" height="48" rx="3" />
-          {[-22, 22].map((x) => (
-            <g key={x} transform={"translate(" + x + " 0)"}>
-              <circle r="17" />
-              <circle r="3" />
-              {[0, 90, 180, 270].map((a) => (
-                <path
-                  key={a}
-                  transform={"rotate(" + a + ")"}
-                  d="M0 -3Q-8 -13 4 -13L2 -3Z"
-                />
-              ))}
-            </g>
-          ))}
-        </>
-      );
-    case "Motor":
-      return (
-        <>
-          <path d="M-41 4H-57V-4H-41 M-30 21H30L36 26H-36Z M-12 -20V-27H12V-20" />
-          <rect x="-40" y="-20" width="80" height="40" rx="9" />
-          <path d="M-30 -20V20M28 -20V20" />
-          {[-12, -6, 0, 6, 12].map((y) => (
-            <path key={y} d={`M-24 ${y}h46`} />
-          ))}
-        </>
-      );
-    default:
-      return (
-        <>
-          <path d="M-39 -25L39 -13V13L-39 25Z" />
-          <path d="M-31 -21V21M-22 -19V19M-13 -17V17M-4 -16V16M5 -15V15M14 -14V14M23 -13V13M32 -12V12M-51 0H-39" />
-        </>
-      );
-  }
-}
 export function Schematic({
   assets,
   selected,
@@ -92,6 +25,11 @@ export function Schematic({
 }) {
   const all = useStore((s) => s.data.assets);
   const [zoom, set] = useState(1);
+  const runs = (id: string) =>
+    all.some((a) => a.id === id && a.status === "Operational");
+  const loop = runs("HEX-001") && runs("CHL-001");
+  const primary = loop && runs("PMP-001"),
+    secondary = loop && runs("PMP-002");
   const other = assets.filter((a) => !stations.some(([id]) => id === a.id));
   return (
     <article className="schematic">
@@ -121,19 +59,17 @@ export function Schematic({
           style={{ width: zoom * 100 + "%" }}
           aria-label="Simplified cooling loop and compressed air utilities"
         >
-          <g
-            fill="none"
-            stroke="var(--accent)"
-            strokeWidth="3"
-            strokeLinejoin="round"
-          >
-            <path d="M132 154H212V95H300 M212 154V211H300 M360 79H434V154H500 M360 195H434V154 M576 154H709 M803 154H839V27H85V100" />
-            <path
-              stroke="var(--air)"
-              d="M38 332H111 M190 332H381 M457 332H596"
-              strokeDasharray="9 4"
-            />
-          </g>
+          <Path
+            running={primary || secondary}
+            d="M118 154H212 M434 154H508 M572 154H713 M798 154H839V27H85V120"
+          />
+          <Path running={primary} d="M212 154V95H298 M345 79H434V154" />
+          <Path running={secondary} d="M212 154V211H298 M345 195H434V154" />
+          <Path
+            energy
+            running={runs("CMP-001") && runs("HEX-002")}
+            d="M38 332H115 M186 332H387 M454 332H596"
+          />
           {[
             [172, 154, 0],
             [266, 95, 0],
@@ -161,15 +97,8 @@ export function Schematic({
           ].map(([x, y]) => (
             <circle key={x} cx={x} cy={y} r={5} fill="var(--accent)" />
           ))}
-          <g className="tank">
-            <path d="M38 108V197Q85 217 132 197V108Z" />
-            <ellipse cx="85" cy="108" rx="47" ry="10" />
-            <path
-              fill="var(--water)"
-              stroke="var(--accent)"
-              d="M39 148Q50 141 62 148T85 148T108 148T131 148V196Q85 216 39 196Z"
-            />
-            <path d="M48 123h10m-10 12h6m-6 12h10m-10 12h6m-6 12h10m-10 12h6" />
+          <g transform="translate(-10 80) scale(.95)">
+            <Equipment context="Reservoir" />
           </g>
           <g className="annotations">
             <text x="85" y="230">
@@ -185,7 +114,7 @@ export function Schematic({
             <text x="292" y="316">
               Compressed air
             </text>
-            <text x="725" y="294">
+            <text x="725" y="288">
               Dryer fan drive
             </text>
           </g>
@@ -224,8 +153,8 @@ export function Schematic({
                   height="93"
                   rx="4"
                 />
-                <g className="symbol">
-                  <SymbolBody category={asset.category} />
+                <g transform="translate(-57 -44) scale(.57)">
+                  <Equipment asset={asset} />
                 </g>
                 <circle cx="-39" cy="43" r="4.5" fill="currentColor" />
                 <text x="9" y="48">
@@ -243,7 +172,7 @@ export function Schematic({
             {c}
           </span>
         ))}
-        <span>Arrows show design direction</span>
+        <span>Arrows · design direction. Motion · simulated operation</span>
       </div>
       {other.length > 0 && (
         <details open={other.some((a) => a.id === selected) || undefined}>

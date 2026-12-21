@@ -1,3 +1,5 @@
+import { Timeline, Focus, Detail } from "../../components/visual/Instruments";
+import { AreaChart, Area } from "recharts";
 import { RecordLink } from "../studio/Bridge";
 import { Bridge, useScope } from "../studio/Bridge";
 import { Linked } from "./Actions";
@@ -63,6 +65,19 @@ function Analysis({
   const study = pumpStudy(d);
   const intervention = d.orders.find((o) => o.id === "WO-21");
   const figures = indicators(report);
+  const [tracked, track] = useState("");
+  const unit =
+    assets.find((a) => a.id === tracked) ??
+    assets.find((a) => a.condition === "Critical") ??
+    assets[0];
+  const samples = d.measurements
+    .filter(
+      (m) =>
+        m.assetId === unit?.id &&
+        period.includes(m.timestamp.slice(0, 7)) &&
+        m.vibrationMmS != null,
+    )
+    .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
   const [trend, choose] = useState("count");
   const history = period.map((month) => {
     const r = reliability(d, assets, [month]);
@@ -89,6 +104,47 @@ function Analysis({
           </div>
         ))}
       </div>
+      {unit && (
+        <article className="pair">
+          <Focus asset={unit}>
+            <select
+              aria-label="Condition monitoring equipment"
+              value={unit.id}
+              onChange={(e) => track(e.target.value)}
+            >
+              {assets.map((a) => (
+                <option key={a.id}>{a.id}</option>
+              ))}
+            </select>
+          </Focus>
+          <div>
+            <h2>Vibration · mm/s</h2>
+            {samples.length ? (
+              <ResponsiveContainer width="100%" height={160}>
+                <AreaChart data={samples}>
+                  <XAxis
+                    dataKey="timestamp"
+                    tickFormatter={(v) => String(v).slice(5, 10)}
+                  />
+                  <YAxis width={36} />
+                  <Tooltip contentStyle={{ background: "var(--panel)" }} />
+                  <Area
+                    dataKey="vibrationMmS"
+                    name="Vibration (mm/s)"
+                    stroke="var(--accent)"
+                    fill="var(--accent)"
+                    fillOpacity={0.16}
+                    strokeWidth={2}
+                    animationDuration={450}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            ) : (
+              <p>No vibration samples in this period.</p>
+            )}
+          </div>
+        </article>
+      )}
       <article>
         <details>
           <summary>Calculation inputs and assumptions</summary>
@@ -108,14 +164,15 @@ function Analysis({
         </details>
       </article>
       <article>
-        <h2>Equipment comparison</h2>
-        <Grid
-          headers={["Asset", ...headings]}
-          rows={assets.map((a) => [
-            tag(a.id),
-            ...indicators(reliability(d, [a], period)),
-          ])}
-        />
+        <Detail title="Equipment comparison">
+          <Grid
+            headers={["Asset", ...headings]}
+            rows={assets.map((a) => [
+              tag(a.id),
+              ...indicators(reliability(d, [a], period)),
+            ])}
+          />
+        </Detail>
       </article>
       <article>
         <h2>Monthly history</h2>
@@ -202,6 +259,14 @@ function Failures({
         <FailureEditor asset={assets[0]?.id} />
       </div>
       <article>
+        <Timeline
+          title="Failure sequence"
+          items={filtered.map((f) => ({
+            date: f.date,
+            label: f.assetId,
+            detail: f.cause,
+          }))}
+        />
         <h2>Failure causes · Pareto</h2>
         <Filter
           label="Pareto basis"

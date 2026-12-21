@@ -1,0 +1,225 @@
+@layer base {
+  :root {
+    --settle: 200ms cubic-bezier(0.2, 0.75, 0.3, 1);
+    scroll-padding-block: 70px calc(80px + env(safe-area-inset-bottom));
+  }
+  .shell {
+    background-image: radial-gradient(
+      ellipse at 70% 0%,
+      color-mix(in srgb, var(--muted) 10%, transparent),
+      transparent 70vh
+    );
+    accent-color: var(--accent);
+  }
+  .shell > header {
+    background: linear-gradient(105deg, var(--panel) 35%, var(--canvas));
+    box-shadow: 0 3px 16px #00000009;
+    gap: 12px;
+  }
+  .mark {
+    color: var(--orange);
+    border: none;
+    width: 44px;
+    margin-left: 12px;
+  }
+  .crumb {
+    font-weight: 500;
+  }
+  .shell > nav {
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 0 max(4px, calc((100% - 1390px) / 2)) env(safe-area-inset-bottom);
+    z-index: 15;
+    border-width: 1px 0 0;
+    box-shadow: 0 -7px 24px #0001;
+    background: linear-gradient(var(--panel), var(--canvas));
+  }
+  nav a {
+    position: relative;
+    height: var(--dock);
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    color: var(--muted);
+    font-size: var(--label-size);
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.1;
+  }
+  nav svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.8;
+  }
+  nav a.active {
+    box-shadow: none;
+    color: var(--accent);
+    background: linear-gradient(
+      color-mix(in srgb, var(--orange) 15%, transparent),
+      transparent
+    );
+  }
+  nav a::before {
+    content: "";
+    position: absolute;
+    inset: 0 16% auto;
+    height: 3px;
+    background: var(--orange);
+    transform: scaleX(0);
+  }
+  nav a.active::before {
+    transform: scaleX(1);
+  }
+  nav a.active svg {
+    transform: translateY(-2px);
+  }
+  .shell article,
+  .strip,
+  dialog {
+    border-radius: 9px;
+    box-shadow:
+      inset 0 1px #ffffff08,
+      0 3px 12px #00000008;
+  }
+  .shell .tabs button[aria-pressed="true"] {
+    color: var(--accent);
+    box-shadow: 0 2px var(--orange);
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--orange) 9%, transparent)
+    );
+  }
+  .shell :is(input, select, textarea):hover {
+    border-color: var(--muted);
+  }
+  .recharts-cartesian-axis-tick-value {
+    fill: var(--muted);
+  }
+  .simulation {
+    width: min(420px, 94vw);
+    overflow-wrap: anywhere;
+  }
+  .simulation form {
+    float: right;
+  }
+  .simulation select {
+    width: 100%;
+    margin: 16px 0 10px;
+  }
+  .simulation::backdrop {
+    background: #090d12a6;
+    backdrop-filter: blur(4px);
+  }
+  .technical-stage {
+    background-color: var(--canvas);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+  }
+  .technical-stage figcaption,
+  .spec-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .spec-line {
+    margin: 12px 0;
+  }
+  .spec-line span {
+    white-space: nowrap;
+  }
+  .equipment {
+    width: 78%;
+    margin: auto;
+    display: block;
+  }
+  .flow {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-dasharray: 6 4;
+  }
+  @media (max-width: 1100px) {
+    nav a {
+      font-size: var(--caption-size);
+      padding-inline: 5px;
+    }
+  }
+  @media (max-width: 730px) {
+    .shell {
+      --dock: 52px;
+    }
+    nav a span {
+      display: none;
+    }
+    .shell > header {
+      gap: 6px;
+    }
+    .sim {
+      gap: 5px;
+      padding: 5px;
+    }
+    .shell > header > button {
+      flex-shrink: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    nav a::before,
+    nav svg {
+      transition: transform var(--settle);
+    }
+    button,
+    nav a,
+    select,
+    input,
+    .station {
+      transition:
+        color var(--settle),
+        background-color var(--settle),
+        border-color var(--settle),
+        box-shadow var(--settle);
+    }
+    main,
+    dialog[open],
+    .equipment {
+      animation: reveal var(--settle);
+    }
+    .equipment[data-running="true"] .rotor {
+      animation: revolve 5s linear infinite;
+    }
+    .equipment[data-running="true"] .flow {
+      animation: circulate 1.5s linear infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .shell *,
+    .shell *::before,
+    .shell *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.45;
+    translate: 0 3px;
+  }
+}
+@keyframes revolve {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes circulate {
+  to {
+    stroke-dashoffset: -20;
+  }
+}

@@ -1,3 +1,4 @@
+import { Compare } from "../../components/visual/Instruments";
 import { annual, change, history } from "../../engineering/decision";
 import { priority, score } from "../../engineering/safety";
 import type { Props } from "./Evidence";
@@ -8,7 +9,16 @@ export function Differences({ rows }: { rows: ReturnType<typeof change>[] }) {
     <Grid
       headers={["Indicator", "Baseline", "Comparison", "Change", "Relative"]}
       rows={rows.map((r) => [
-        r.label,
+        <>
+          {r.label}
+          {r.base !== null && r.next !== null && r.base >= 0 && r.next >= 0 && (
+            <Compare
+              before={r.base}
+              after={r.next}
+              label="Baseline → comparison"
+            />
+          )}
+        </>,
         value(r.base, r.unit),
         value(r.next, r.unit),
         value(r.delta, r.unit === "%" ? "pp" : r.unit),

@@ -4,7 +4,7 @@ Academic engineering portfolio prototype exploring how mechanical reliability, o
 
 ## Workstation
 
-Operations Center, Asset Explorer, Reliability Lab, Safety & Risk, Energy & Environment and Settings are available. The graphite workstation defaults to dark mode on first use. Use the rail to change workspaces or expand its labels. Filter by facility, category, equipment and period. Select an SVG symbol or a log entry to inspect an asset without narrowing the fleet totals. Switch between vibration and temperature in the inspector. Trends retains the six interactive charts and supporting indicators. Asset attention lists equipment requiring review. Settings controls the workspace name, theme, electricity assumptions, priority thresholds and confirmed dataset reset. Engineering Studio brings these records together for an asset investigation.
+Operations Center, Asset Explorer, Reliability Lab, Safety & Risk, Energy & Environment and Settings are available. The graphite workstation defaults to dark mode on first use. Use the bottom navigation to change workspaces. Open Simulation in the header to inspect generic equipment illustrations and stored operating states. Filter by facility, category, equipment and period. Select an SVG symbol or a log entry to inspect an asset without narrowing the fleet totals. Switch between vibration and temperature in the inspector. Trends retains the six interactive charts and supporting indicators. Asset attention lists equipment requiring review. Settings controls the workspace name, theme, electricity assumptions, priority thresholds and confirmed dataset reset. Engineering Studio brings these records together for an asset investigation.
 
 The demonstration covers 20 assets in four facilities from January through December 2025. The fixed snapshot is 31 December 2025. A cooling pump with recurring seal problems, a loaded screw compressor and a lathe with guarding concerns anchor the three live case studies.
 
@@ -80,3 +80,12 @@ The illustrative tariff of €0.12/kWh and emission factor of 0.4 kg CO₂e/kWh 
 ### Safety and reliability walkthrough
 
 In Reliability Lab select PMP-001 and open FMEA / AMDEC. Review the bearing analysis and linked action, then compare failure history and the two vibration periods. In Safety & Risk open the LAT-001 assessment, switch between initial and residual selection and inspect the two controls. The safety inspections tab contains the corresponding chuck guard check. Filter inspections by Failed to assign follow-up work. In incidents, add a Why and identify a cause before assigning work from the saved row. Use Corrective actions to implement, document and verify the result. See [engineering methodology](docs/ENGINEERING_METHODOLOGY.md) for the rating assumptions and reproducible examples.
+
+## Phase 7 visual system
+
+The shell shares a graphite and orange palette, persisted light and dark modes, and locally bundled Outfit (Fontsource, SIL Open Font License 1.1). Select equipment, risk cells, evidence branches or dated events for contextual detail.
+
+- Use the semantic colors and type sizes in `src/style.css`. Reserve orange for interaction and keep condition labels alongside their colors.
+- Use `src/components/visual/Equipment.tsx` inside a technical stage. Pass a stored asset or use the static reservoir context. The belt drive represents generic rotating machinery. Illustrations are schematic, with no manufacturer geometry, measured speeds or quantified flows.
+- Share transitions from `src/components/visual/visual.css`. Only operational assets can animate rotors or flow. Respect reduced motion in both CSS and chart configuration.
+- Keep essential indicators visible and expose supporting evidence through contextual views. Use stored values for comparisons, never decorative data.

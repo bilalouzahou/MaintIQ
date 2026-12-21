@@ -1,3 +1,5 @@
+import { RiskMap } from "./Hazards";
+import { Detail } from "../../components/visual/Instruments";
 import { Bridge, useScope } from "../studio/Bridge";
 import { useState } from "react";
 import { useStore } from "../../store";
@@ -75,24 +77,29 @@ export function Safety() {
       </div>
       {!tab && (
         <>
-          <div className="strip">
-            {Object.entries({
-              Hazards: o.hazards,
-              "High or critical · initial": o.high,
-              "High or critical · residual": o.remaining,
-              "Open incidents": o.open,
-              "Near misses": o.near,
-              "Inspections complete": o.completed,
-              "Checklist completion": value(o.completion, "%"),
-              "Assessed compliance": value(o.percent, "%"),
-              "Overdue actions": o.overdue,
-            }).map(([k, v]) => (
-              <div key={k}>
-                {k}
-                <b>{v}</b>
-              </div>
-            ))}
-          </div>
+          <article>
+            <RiskMap rows={d.hazards.filter(match)} />
+          </article>
+          <Detail title="Safety indicators and compliance">
+            <div className="strip">
+              {Object.entries({
+                Hazards: o.hazards,
+                "High or critical · initial": o.high,
+                "High or critical · residual": o.remaining,
+                "Open incidents": o.open,
+                "Near misses": o.near,
+                "Inspections complete": o.completed,
+                "Checklist completion": value(o.completion, "%"),
+                "Assessed compliance": value(o.percent, "%"),
+                "Overdue actions": o.overdue,
+              }).map(([k, v]) => (
+                <div key={k}>
+                  {k}
+                  <b>{v}</b>
+                </div>
+              ))}
+            </div>
+          </Detail>
           <article>
             <h2>Risk distribution</h2>
             <p>
@@ -131,6 +138,14 @@ export function Safety() {
       {tab > 0 && (
         <article>
           <h2>{tabs[tab]}</h2>
+          {tab === 1 && (
+            <RiskMap
+              register
+              rows={d.hazards
+                .filter(match)
+                .filter((h) => !filter || filter === h.category)}
+            />
+          )}
           {tab === 1 && (
             <Hazards
               rows={d.hazards

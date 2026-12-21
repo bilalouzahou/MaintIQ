@@ -1,3 +1,9 @@
+import { Equipment } from "../../components/visual/Equipment";
+import {
+  Condition,
+  Focus,
+  Timeline,
+} from "../../components/visual/Instruments";
 import { Bridge, useScope } from "../studio/Bridge";
 import { compliance, score, priority } from "../../engineering/safety";
 import { useState } from "react";
@@ -143,11 +149,6 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
   return (
     <article>
       <div className="toolbar">
-        {tag(a.id)}
-        <strong>{a.name}</strong>
-        <span className="badge" data-state={a.condition}>
-          {a.condition}
-        </span>
         <AssetEditor a={a} done={done} />
         {linked ? (
           <small>Deletion locked · linked records</small>
@@ -164,7 +165,9 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
           </Editor>
         )}
       </div>
-      <Bridge id={a.id} />
+      <Focus asset={a}>
+        <Bridge id={a.id} />
+      </Focus>
       <Tabs
         names={[
           "Technical profile",
@@ -210,6 +213,25 @@ function Profile({ a, done }: { a: Asset; done: (id: string) => void }) {
       {tab === 1 && <Monitoring a={a} />}
       {tab === 2 && (
         <>
+          <Timeline
+            title="Asset history"
+            items={[
+              ...d.failures
+                .filter(matches)
+                .map((f) => ({
+                  date: f.date,
+                  label: "Failure",
+                  detail: f.cause,
+                })),
+              ...d.orders
+                .filter(matches)
+                .map((o) => ({
+                  date: o.date,
+                  label: o.id,
+                  detail: o.type + " · " + o.status,
+                })),
+            ]}
+          />
           <h2>Interventions</h2>
           <Grid
             headers={[
@@ -380,19 +402,24 @@ export function Explorer() {
         )}
         <AssetEditor done={done} />
       </div>
-      <div className="registry">
+      <div className="registry gallery">
         <article>
           <h2>Equipment · {rows.length}</h2>
-          {rows.map((r) => (
-            <button
-              className="station"
-              key={r.id}
-              aria-pressed={r === a}
-              onClick={() => select(r.id)}
-            >
-              {tag(r.id)} · {r.name}
-            </button>
-          ))}
+          <div className="tiles">
+            {rows.map((r) => (
+              <button
+                className="station"
+                key={r.id}
+                aria-pressed={r === a}
+                onClick={() => select(r.id)}
+              >
+                <Equipment asset={r} />
+                {tag(r.id)}
+                <small>{r.name}</small>
+                <Condition asset={r} />
+              </button>
+            ))}
+          </div>
         </article>
         {a ? (
           <Profile key={a.id} a={a} done={done} />

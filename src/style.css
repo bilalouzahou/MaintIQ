@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @theme {
-  --font-sans: "Inter Variable", "Segoe UI", Arial, sans-serif;
+  --font-sans: "Outfit Variable", "Segoe UI", Arial, sans-serif;
 }
 @layer base {
   :root {
@@ -17,9 +17,14 @@
     --identifier-size: 14px;
   }
   body {
+    font-synthesis: none;
     font: 400 var(--body-size)/1.45 var(--font-sans);
     font-variant-numeric: proportional-nums;
   }
+  code,
+  pre,
+  kbd,
+  samp,
   input,
   button,
   select,
@@ -56,39 +61,41 @@
     background: #0006;
   }
   .shell {
-    --bg: #edf1f2;
+    --bg: #eceef0;
     --panel: #fff;
     --ink: #16262d;
     --muted: #51646e;
     --line: #ced9de;
-    --accent: #007b76;
+    --accent: #ad4000;
     --air: #316fbc;
     --red: #c42d39;
     --amber: #975600;
     --green: #087549;
-    --grid: #dde6e9;
-    --canvas: #f6fafa;
-    --water: #c5eae6;
+    --grid: #dfe2e5;
+    --canvas: #f7f8f9;
+    --water: #fbe2cd;
     min-height: 100vh;
     color: var(--ink);
     background: var(--bg);
-    padding-top: 50px;
+    --orange: #ff701f;
+    --dock: 68px;
+    padding: 58px 0 calc(var(--dock) + env(safe-area-inset-bottom));
   }
   .dark {
     color-scheme: dark;
-    --bg: #101316;
-    --panel: #191e22;
+    --bg: #101215;
+    --panel: #1c1f23;
     --ink: #e7eef1;
     --muted: #a0adb6;
     --line: #30383e;
-    --accent: #42dfce;
+    --accent: #ff904d;
     --air: #76adfc;
     --red: #ff7478;
     --amber: #ffb852;
     --green: #56d898;
-    --grid: #20292e;
-    --canvas: #13191d;
-    --water: #164542;
+    --grid: #25282c;
+    --canvas: #121518;
+    --water: #483021;
   }
   * {
     border-color: var(--line);
@@ -118,9 +125,7 @@
     border: 1px solid var(--line);
   }
   header,
-  header time,
   nav a,
-  nav button,
   .mark,
   .sim,
   .toolbar,
@@ -140,7 +145,7 @@
   header {
     position: fixed;
     inset: 0 0 auto;
-    height: 50px;
+    height: 58px;
     z-index: 20;
     border-width: 0 0 1px;
     gap: 18px;
@@ -206,47 +211,6 @@
   .recharts-wrapper {
     color: var(--muted);
   }
-  nav {
-    position: fixed;
-    top: 50px;
-    bottom: 0;
-    left: 0;
-    width: 60px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    z-index: 15;
-    border-width: 0 1px 0 0;
-    padding: 9px 7px;
-    overflow: auto;
-  }
-  nav a,
-  nav button {
-    min-height: 43px;
-    border-radius: 4px;
-    padding: 0 12px;
-    color: var(--muted);
-    gap: 15px;
-    white-space: nowrap;
-  }
-  nav a:last-child {
-    margin-top: auto;
-  }
-  nav svg {
-    width: 20px;
-    flex-shrink: 0;
-    stroke-width: 1.75;
-  }
-  nav span {
-    display: none;
-  }
-  .expanded nav {
-    width: 237px;
-    box-shadow: 10px 8px 30px #0002;
-  }
-  .expanded nav span {
-    display: inline;
-  }
   .active,
   .sensors [aria-pressed="true"] {
     color: var(--accent);
@@ -254,7 +218,7 @@
     box-shadow: inset 2px 0 var(--accent);
   }
   main {
-    margin-left: 60px;
+    margin-inline: auto;
     padding: 16px 20px;
     max-width: 2000px;
   }
@@ -299,7 +263,7 @@
   .toolbar label select {
     padding-left: 31px;
   }
-  main svg:not(.drawing svg, .recharts-surface),
+  main svg:not(.drawing svg, .recharts-surface, .equipment),
   header button svg {
     width: 16px;
     height: 16px;
@@ -431,7 +395,7 @@
     min-height: 310px;
     display: flex;
   }
-  .drawing svg {
+  .drawing > svg {
     flex: none;
     min-width: 650px;
     margin: auto;
@@ -666,25 +630,13 @@
   @media (max-width: 730px) {
     main {
       margin: 0;
-      padding: 10px 10px 68px;
+      padding: 10px;
     }
-    nav {
-      top: auto;
-      flex-direction: row;
-      width: 100%;
-      padding: 4px;
-      gap: 0;
-      justify-content: space-around;
-    }
-    nav button,
-    header time,
     .mark,
     .tabs span {
       display: none;
     }
-    nav a {
-      padding: 0 9px;
-    }
+
     header {
       padding: 0 10px;
       gap: 6px;

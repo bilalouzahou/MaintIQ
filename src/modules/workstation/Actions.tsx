@@ -168,34 +168,48 @@ export function Linked({
 }
 export function Actions({ rows }: { rows: Action[] }) {
   return (
-    <Grid
-      headers={[
-        "ID",
-        "Equipment",
-        "Source",
-        "Action",
-        "Priority",
-        "Owner",
-        "Deadline",
-        "Status",
-        "Effectiveness",
-        "Update",
-      ]}
-      rows={rows.map((a) => [
-        <RecordLink row={a} table="actions" />,
-        tag(a.assetId),
-        [a.source, a.sourceId, a.itemId].join(" "),
-        a.type + " · " + a.action,
-        a.priority,
-        a.owner,
-        <span data-state={late(a) ? "High" : ""}>
-          {a.due}
-          {late(a) ? " · Overdue" : ""}
-        </span>,
-        a.status,
-        verified(a) ? "Verified" : "Unverified",
-        <ActionEditor link={a} a={a} label="Edit" />,
-      ])}
-    />
+    <>
+      {" "}
+      <section className="stages">
+        {Array.from(new Set(rows.map((r) => r.status))).map((status) => {
+          const count = rows.filter((r) => r.status === status).length;
+          return (
+            <label key={status}>
+              {status} · {count}
+              <progress max={rows.length} value={count} />
+            </label>
+          );
+        })}
+      </section>
+      <Grid
+        headers={[
+          "ID",
+          "Equipment",
+          "Source",
+          "Action",
+          "Priority",
+          "Owner",
+          "Deadline",
+          "Status",
+          "Effectiveness",
+          "Update",
+        ]}
+        rows={rows.map((a) => [
+          <RecordLink row={a} table="actions" />,
+          tag(a.assetId),
+          [a.source, a.sourceId, a.itemId].join(" "),
+          a.type + " · " + a.action,
+          a.priority,
+          a.owner,
+          <span data-state={late(a) ? "High" : ""}>
+            {a.due}
+            {late(a) ? " · Overdue" : ""}
+          </span>,
+          a.status,
+          verified(a) ? "Verified" : "Unverified",
+          <ActionEditor link={a} a={a} label="Edit" />,
+        ])}
+      />
+    </>
   );
 }

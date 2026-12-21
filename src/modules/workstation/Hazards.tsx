@@ -1,3 +1,4 @@
+import { Compare, Focus } from "../../components/visual/Instruments";
 import { RecordLink } from "../studio/Bridge";
 import { useState } from "react";
 import { asOf } from "../../app/config";
@@ -387,5 +388,130 @@ export function Hazards({ rows }: { rows: Hazard[] }) {
         ];
       })}
     />
+  );
+}
+
+export function RiskMap({
+  rows,
+  register = false,
+}: {
+  rows: Hazard[];
+  register?: boolean;
+}) {
+  const { data: d, settings } = useStore();
+  const [cell, set] = useState("");
+  const [key, choose] = useState("");
+  const [revised, toggle] = useState(false);
+  const records = rows.flatMap((h) => {
+    const r = d.risks.find((r) => r.hazardId === h.id);
+    if (!r) return [];
+    const point = revised ? r.residual : r;
+    return [{ h, r, cell: point.likelihood + "-" + point.severity }];
+  });
+  const subset = records.filter((r) => !cell || cell === r.cell);
+  const selected = subset.find((r) => r.h.id === key) ?? subset[0];
+  const asset = d.assets.find((a) => a.id === selected?.h.assetId);
+  if (!rows.length) return null;
+  return (
+    <div className="pair risk-map">
+      {!register && (
+        <div>
+          <h2>Risk map · hazard counts</h2>
+          <div className="toolbar">
+            {["Initial", "Residual"].map((label, i) => (
+              <button
+                className="badge"
+                key={label}
+                aria-pressed={revised === !!i}
+                onClick={() => {
+                  toggle(!!i);
+                  set("");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <button onClick={() => set("")}>All hazards</button>
+          </div>
+          <small>Severity ↑ · Likelihood →</small>
+          <div className="risk-grid">
+            {[...scale].reverse().map((y) => (
+              <div className="contents" key={y}>
+                <span>{y}</span>
+                {scale.map((x) => {
+                  const id = x + "-" + y,
+                    band = classify(risk(x, y)!, settings.risk),
+                    count = records.filter((r) => r.cell === id).length;
+                  return (
+                    <button
+                      key={id}
+                      data-band={band}
+                      disabled={!count}
+                      aria-pressed={cell === id}
+                      title={band + " · likelihood " + x + " · severity " + y}
+                      onClick={() => set(cell === id ? "" : id)}
+                    >
+                      {count || "·"}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+            <span />
+            {scale.map((n) => (
+              <span key={n}>{n}</span>
+            ))}
+          </div>
+          <small>Residual includes unverified projections.</small>
+        </div>
+      )}
+      <div>
+        {selected && (
+          <>
+            <select
+              aria-label="Inspect hazard"
+              value={selected.h.id}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {subset.map(({ h }) => (
+                <option key={h.id} value={h.id}>
+                  {h.id} · {h.category} · {h.assetId}
+                </option>
+              ))}
+            </select>
+            {asset && <Focus asset={asset} />}
+            <p>{selected.h.description}</p>
+            <Compare
+              label="Initial → residual risk · projection until verified"
+              before={score(selected.r)}
+              after={score(selected.r.residual)}
+            />
+          </>
+        )}
+      </div>
+      {register && (
+        <div className="hierarchy">
+          <h2>Hierarchy of controls</h2>
+          {hierarchy.map((level, i) => {
+            const controls = d.controls.filter(
+              (c) => c.hazardId === selected?.h.id && c.level === level,
+            );
+            return (
+              <details key={level} style={{ width: 100 - i * 6 + "%" }}>
+                <summary>
+                  {level} · {controls.length}
+                </summary>
+                {controls.map((c) => (
+                  <p key={c.id}>
+                    {c.control} · {c.status}
+                  </p>
+                ))}
+                {!controls.length && "None recorded"}
+              </details>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

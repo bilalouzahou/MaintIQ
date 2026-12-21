@@ -1,3 +1,4 @@
+import { Timeline } from "../../components/visual/Instruments";
 import { useState } from "react";
 import { asOf } from "../../app/config";
 import {
@@ -115,6 +116,17 @@ export function Tasks({ assets }: { assets: Asset[] }) {
   return (
     <article>
       <h2>Maintenance timeline · {asOf}</h2>
+      <Timeline
+        title="Due dates"
+        items={tasks.map((t) => ({
+          date: t.due,
+          label: t.assetId,
+          detail:
+            t.task +
+            " · " +
+            (t.completed ? "Completed" : overdue(t) ? "Overdue" : "Open"),
+        }))}
+      />
       <TaskEditor asset={assets[0]?.id} />
       <Grid
         headers={[
@@ -254,6 +266,14 @@ export function Orders({ assets }: { assets: Asset[] }) {
   return (
     <article>
       <h2>Work orders · all dates</h2>
+      <Timeline
+        title="Order sequence"
+        items={rows.map((o) => ({
+          date: o.date,
+          label: o.assetId,
+          detail: o.id + " · " + o.type + " · " + o.status,
+        }))}
+      />
       <OrderEditor asset={assets[0]?.id} />
       <Grid
         headers={[

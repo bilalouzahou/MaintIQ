@@ -1,3 +1,5 @@
+import { Equipment } from "../../components/visual/Equipment";
+import { Timeline } from "../../components/visual/Instruments";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { metrics, specs, sources } from "../../models";
@@ -18,7 +20,7 @@ export function Network({ x }: { x: Analysis }) {
         inspect it. Common equipment does not establish causation.
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 items-center">
+        <div className="network technical-stage relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 items-center">
           <svg
             className="absolute w-full h-full pointer-events-none"
             viewBox="0 0 100 100"
@@ -34,13 +36,17 @@ export function Network({ x }: { x: Analysis }) {
                     y1="50"
                     x2={i % 2 ? 85 : 15}
                     y2={((Math.floor(i / 2) + 0.5) * 100) / 7}
-                    stroke="var(--line)"
+                    stroke={
+                      current?.table === t ? "var(--accent)" : "var(--muted)"
+                    }
+                    strokeWidth={current?.table === t ? 3 : 1}
                     vectorEffect="non-scaling-stroke"
                   />
                 ),
             )}
           </svg>
-          <div className="relative col-start-2 row-start-1 row-span-7 badge">
+          <div className="relative col-start-2 row-start-1 row-span-7 hub">
+            <Equipment asset={x.a} />
             {tag(x.a.id)}
           </div>
           {sources.map((t, i) => {
@@ -57,7 +63,8 @@ export function Network({ x }: { x: Analysis }) {
                 aria-pressed={current?.table === t}
                 onClick={() => set(rows[0].id)}
               >
-                {t[0].toUpperCase() + t.slice(1)} · {rows.length}
+                {t === "fmea" ? "FMEA" : t[0].toUpperCase() + t.slice(1)} ·{" "}
+                {rows.length}
               </button>
             );
           })}
@@ -88,9 +95,17 @@ export function Network({ x }: { x: Analysis }) {
                 headers={["Field", "Stored value"]}
                 rows={Object.entries(current.record).map(([k, v]) => [
                   k,
-                  typeof v === "object" && v
-                    ? JSON.stringify(v)
-                    : String(v ?? "—"),
+                  typeof v === "object" && v ? (
+                    JSON.stringify(v)
+                  ) : typeof v === "number" ? (
+                    <span title={String(v)}>
+                      {v.toLocaleString(undefined, {
+                        maximumSignificantDigits: 10,
+                      })}
+                    </span>
+                  ) : (
+                    String(v ?? "—")
+                  ),
                 ])}
               />
             </>
@@ -107,6 +122,14 @@ export function Findings({ x }: { x: Analysis }) {
   return (
     <article>
       <h2>Rule findings · {x.findings.length}</h2>
+      <Timeline
+        title="Evidence sequence"
+        items={x.findings.map((f) => ({
+          date: f.date,
+          label: f.domain,
+          detail: f.title + " · " + f.suggestion,
+        }))}
+      />
       <p>
         Screening hypotheses as of the simulation date. Limits use the latest
         available sample. Open a finding for the rule and source keys.
