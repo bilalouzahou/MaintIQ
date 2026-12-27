@@ -2,8 +2,6 @@ import { useEffect } from "react";
 import { defaults } from "../../app/config";
 import { Studio } from "../../modules/studio/Studio";
 import { Energy } from "../../modules/workstation/Energy";
-import { Safety } from "../../modules/workstation/Safety";
-import { Explorer } from "../../modules/workstation/Explorer";
 import { Lab } from "../../modules/workstation/Lab";
 import {
   NavLink,
@@ -13,7 +11,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { Simulation } from "./Simulation";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon, Settings } from "lucide-react";
 import { useStore, configure } from "../../store";
 import { workspaces } from "../../app/navigation";
 import { Button } from "../ui/button";
@@ -24,7 +22,10 @@ export function Shell() {
   const { pathname } = useLocation();
   const active = workspaces.find((w) => w.path === pathname);
   useEffect(() => {
-    document.title = active ? defaults.name + " · " + active.title : defaults.name;
+    window.scrollTo(0, 0);
+    document.title = active
+      ? defaults.name + " · " + active.title
+      : defaults.name;
   }, [active]);
   return (
     <div className={s.dark ? "shell dark" : "shell"}>
@@ -32,7 +33,7 @@ export function Shell() {
         <div className="mark">
           <img src="/brand/icon.svg" width="38" height="38" alt="" />
         </div>
-        <strong>
+        <strong title="Maintenance with Intelligent Analysis">
           {s.name === defaults.name ? (
             <svg
               role="img"
@@ -50,6 +51,9 @@ export function Shell() {
         </strong>
         <span className="crumb">{active?.title}</span>
         <Simulation />
+        <NavLink to="/settings" aria-label="Settings" title="Settings">
+          <Settings size={19} />
+        </NavLink>
         <Button
           variant="ghost"
           aria-label="Switch theme"
@@ -72,8 +76,6 @@ export function Shell() {
         <Routes>
           <Route path="/studio" element={<Studio />} />
           <Route path="/energy" element={<Energy />} />
-          <Route path="/safety" element={<Safety />} />
-          <Route path="/assets" element={<Explorer />} />
           <Route path="/reliability" element={<Lab />} />
           <Route path="/" element={<Dashboard />} />
           <Route
@@ -84,30 +86,6 @@ export function Shell() {
               </div>
             }
           />
-          {workspaces
-            .filter((w) => w.topics.length)
-            .map(({ path, title, topics, icon: Icon }) => (
-              <Route
-                key={path}
-                path={path}
-                element={
-                  <>
-                    <h1>{title}</h1>
-                    <article className="planned">
-                      <h2>
-                        <Icon />
-                        Planned workspace · Not yet implemented
-                      </h2>
-                      <ul>
-                        {topics.map((t) => (
-                          <li key={t}>{t}</li>
-                        ))}
-                      </ul>
-                    </article>
-                  </>
-                }
-              />
-            ))}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <footer>Engineering Portfolio Prototype — Simulated Data</footer>

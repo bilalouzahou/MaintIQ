@@ -88,7 +88,7 @@ export function ScenarioForm({
 }: {
   a: Asset;
   row?: EfficiencyScenario;
-  done: () => void;
+  done: (id: string) => void;
 }) {
   const { data: d, settings: s } = useStore();
   const initial = resolve(
@@ -127,7 +127,7 @@ export function ScenarioForm({
         }
         try {
           commit({ ...d, scenarios: replace(d.scenarios, r.data) });
-          done();
+          done(r.data.id);
         } catch (err) {
           warn(String(err));
         }

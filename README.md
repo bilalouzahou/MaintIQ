@@ -14,36 +14,22 @@ MaintIQ is a local-first industrial engineering portfolio project. It uses a sha
 - Trace a failure mode or hazard to controls, corrective work and evidence of effectiveness.
 - Estimate the energy, emissions and financial implications of an intervention while keeping its assumptions visible.
 
-The demonstration covers 20 assets across four facilities in 2025. The reference date is fixed at 31 December 2025. Start in **Engineering Studio → Case studies** to follow an investigation from source records to a recommendation.
+Phase 11A presents nine items of equipment from the original 20-asset dataset. The reference date is 31 December 2025. The full dataset remains in local storage and JSON backups. Settings and theme controls are in the header.
 
-## Six integrated workspaces
+## Four engineering workspaces
 
 | Workspace | Engineering tasks |
 | --- | --- |
-| Operations Center | Filter the fleet, select equipment on the schematic and review simulated readings, events, alerts and maintenance priorities. |
-| Asset Explorer | Search and edit equipment records, review specifications and inspect measurement limits and monthly operating logs. |
-| Reliability Lab | Compare availability, rank failure causes by count, downtime or cost, review FMEA and plan maintenance and work orders. |
-| Safety & Risk | Assess hazards on a 5 × 5 matrix, document controls, investigate incidents and follow inspection findings through corrective actions. |
-| Energy & Environment | Compare monthly electricity estimates, tariffs and emissions, then evaluate annual efficiency scenarios. |
-| Engineering Studio | Inspect linked evidence, compare interventions, review rule-based findings and prepare reports. |
+| Monitoring | Select a station or utility to inspect condition, specifications, operating time, alerts and simulated trends. |
+| Reliability | Compare failure counts, repair time, availability and cost. Rank causes by count, downtime or cost and expand FMEA for safety context. |
+| Energy | Select a load to inspect monthly estimates and open its efficiency scenario. |
+| Simulator | Explore the pump case, review historical comparisons, compare maintenance proposals, model savings or generate reports. |
 
-Settings holds the theme, workspace name, scoring thresholds, electricity assumptions, methodology and data management controls.
-
-## Three engineering case studies
-
-These examples use the original [synthetic records](docs/DATA_MODEL.md). The studies recalculate when their source records change.
+## Integrated case study
 
 ### Cooling pump reliability · PMP-001
 
 Compare the six months before and after coupling realignment and seal replacement. Each period contains 2,700 operating hours. Failures fall from three to one, so MTBF rises from 900 to 2,700 hours. Mean sampled vibration falls from 8 to 2.5 mm/s. The comparison illustrates an association. Two short windows cannot establish causation.
-
-### Compressed air efficiency · CMP-001
-
-Compare a 110 kW compressor at load fractions of 0.87 and 0.62 over 5,526 hours. Assuming unchanged useful air delivery, the proposed duty saves an estimated 151,965 kWh per year. At €0.12/kWh, a €12,000 investment has a simple payback of about 0.66 years. The result depends on maintaining pressure, volume and service quality.
-
-### Lathe guarding · LAT-001
-
-Follow hazard HZ-5 from the initial assessment to the guard inspection and corrective action. The proposed controls reduce likelihood from 4 to 1 while severity remains 5. Review the verification evidence before treating the residual score of 5 as current. The score alone cannot establish safe operation.
 
 ## Methods and assumptions
 
@@ -76,7 +62,7 @@ Open the URL printed by Vite, normally http://127.0.0.1:3000/. In PowerShell, us
 
 ### Reports and local data
 
-- Select an asset and choose **Generate report**, or open **Engineering Studio → Reports**. Choose technical, reliability, safety, energy or integrated analysis.
+- Open **Simulator → Reports and exports** and select equipment. Choose technical, reliability, safety, energy or integrated analysis.
 - Use **Print / Save as PDF** with A4 portrait and browser headers and footers disabled. Use **CSV** to download individual tables before display rounding.
 - Records and preferences stay in localStorage for the current browser profile and origin. Changing host or port opens a separate store. Clearing site data removes local edits.
 - Use **Settings → Download JSON backup** before resetting or moving data. Keep backups private because they are unencrypted. **Restore JSON backup** validates a version 4 file and asks before replacing all records and preferences. Reset restores the synthetic dataset and keeps preferences.
@@ -113,6 +99,6 @@ Workspaces share equipment IDs. An edit passes through validation and the store 
 
 Outfit is bundled locally through Fontsource under the [SIL Open Font License 1.1](public/licenses/Outfit.txt). Lucide icons carry [ISC and MIT notices](public/licenses/Lucide.txt). Equipment illustrations are drawn in [React SVG components](src/components/visual/Equipment.tsx).
 
-## Screenshots
+## Screenshots from the original design
 
 The [portfolio gallery](docs/screenshots/) is reserved for a separate screenshot session.

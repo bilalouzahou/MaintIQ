@@ -1,6 +1,7 @@
 import { Focus } from "../../components/visual/Instruments";
-import { Bridge } from "../studio/Bridge";
-import { compliance } from "../../engineering/safety";
+import { specs } from "../../models";
+import { reliability } from "../../engineering/reliability";
+import { value } from "../workstation/Shared";
 import { useState } from "react";
 import { Activity, TriangleAlert, Wrench, Crosshair } from "lucide-react";
 import {
@@ -35,6 +36,8 @@ export function Inspector({
         months.slice(-period).includes(m.timestamp.slice(0, 7)),
     )
     .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  const hours = reliability(d, [asset], months.slice(-period)).hours;
+  const alerts = result.alerts.filter((a) => a.assetId === asset.id);
   const latest = points.at(-1);
   const tasks = [...result.overdue, ...result.upcoming].filter(
     (t) => t.assetId === asset.id,
@@ -49,8 +52,19 @@ export function Inspector({
       <section>
         <Focus asset={asset} />
         <p>{d.facilities.find((f) => f.id === asset.facilityId)?.name}</p>
-        <Bridge id={asset.id} />
+
+        <details>
+          <summary>Specifications</summary>
+          {asset.manufacturer} · {asset.model}
+          {specs[asset.category].map((k, i) => (
+            <p key={k}>
+              {k} · {asset.values[i]}
+            </p>
+          ))}
+        </details>
         <dl>
+          <dt>Operating time</dt>
+          <dd>{value(hours, "h")}</dd>
           <dt>Rated power</dt>
           <dd>
             <span className="rated">
@@ -135,6 +149,17 @@ export function Inspector({
       </section>
       <section>
         <h3>
+          <TriangleAlert />
+          Active alerts · {alerts.length}
+        </h3>
+        {alerts.map((a, i) => (
+          <p key={i} data-state={a.level}>
+            {a.level} · {a.message}
+          </p>
+        ))}
+      </section>
+      <section>
+        <h3>
           <Wrench />
           Maintenance
         </h3>
@@ -160,22 +185,6 @@ export function Inspector({
           </div>
         ))}
         {!risks.length && "No assessed hazards"}
-        {d.inspections
-          .filter((i) => i.assetId === asset.id)
-          .flatMap((i) =>
-            compliance(i.items).failed.map((x) => (
-              <p key={i.id + x.id} data-state="High">
-                {i.id} · Failed · {x.label}
-              </p>
-            )),
-          )}
-        {d.actions
-          .filter((a) => a.assetId === asset.id)
-          .map((a) => (
-            <p key={a.id}>
-              {a.id} · {a.action} · {a.status}
-            </p>
-          ))}
       </section>
     </article>
   );

@@ -1,50 +1,27 @@
 import {
   PanelsTopLeft,
-  Boxes,
   ChartNoAxesCombined,
-  ShieldCheck,
   Zap,
   Workflow,
-  Settings,
-  type LucideIcon,
 } from "lucide-react";
-type Workspace = {
-  path: string;
-  title: string;
-  icon: LucideIcon;
-  topics: string[];
-};
-export const workspaces: Workspace[] = [
-  { path: "/", title: "Operations Center", icon: PanelsTopLeft, topics: [] },
-  {
-    path: "/assets",
-    title: "Asset Explorer",
-    icon: Boxes,
-    topics: [],
-  },
-  {
-    path: "/reliability",
-    title: "Reliability Lab",
-    icon: ChartNoAxesCombined,
-    topics: [],
-  },
-  {
-    path: "/safety",
-    title: "Safety & Risk",
-    icon: ShieldCheck,
-    topics: [],
-  },
-  {
-    path: "/energy",
-    title: "Energy & Environment",
-    icon: Zap,
-    topics: [],
-  },
-  {
-    path: "/studio",
-    title: "Engineering Studio",
-    icon: Workflow,
-    topics: [],
-  },
-  { path: "/settings", title: "Settings", icon: Settings, topics: [] },
+import type { Asset } from "../models";
+export const workspaces = [
+  { path: "/", title: "Monitoring", icon: PanelsTopLeft },
+  { path: "/reliability", title: "Reliability", icon: ChartNoAxesCombined },
+  { path: "/energy", title: "Energy", icon: Zap },
+  { path: "/studio", title: "Simulator", icon: Workflow },
 ];
+const equipment = new Set([
+  "PMP-001",
+  "PMP-002",
+  "HEX-001",
+  "CHL-001",
+  "CMP-001",
+  "HEX-002",
+  "MTR-002",
+  "FAN-001",
+  "CMP-002",
+]);
+export function processAssets(assets: Asset[]) {
+  return assets.filter((a) => equipment.has(a.id));
+}

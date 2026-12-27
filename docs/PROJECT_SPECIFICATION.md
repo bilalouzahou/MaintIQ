@@ -57,19 +57,7 @@ Use a desktop-first industrial engineering workstation with a floating bottom na
 
 ## 4. Workspace navigation
 
-Use six engineering workspaces plus Settings. Organize related tools as contextual panels or tabs within each workspace. This revision supersedes the earlier sidebar and KPI card layout in the original Phase 1 prompt.
-
-| Workspace | Scope |
-|---|---|
-| Operations Center | System view, condition inspector, events, maintenance, alerts, trends and assets requiring attention |
-| Asset Explorer | Registry, selection, specifications, simulated measurements, history, safety and energy |
-| Reliability Lab | Reliability indicators, failure and Pareto analysis, FMEA / AMDEC, maintenance planning and work orders |
-| Safety & Risk | Hazard register, risk matrix, hierarchy of controls, investigations, inspections and actions |
-| Energy & Environment | Consumption, tariffs, emissions, efficiency scenarios and payback |
-| Engineering Studio | Integrated analysis, recommendations, case studies and reporting |
-| Settings | Configuration, thresholds, methodology and demonstration data |
-
-All six workspaces and Settings are implemented. The sections below describe the original design scope. See the README for delivered capabilities.
+Phase 11A supersedes the original interface requirements below. The floating dock contains Monitoring, Reliability, Energy and Simulator. Settings is available in the header. See the README for the nine-asset presentation scope. The following sections document the original engineering capabilities and data model.
 
 ## 5. Operations Center
 

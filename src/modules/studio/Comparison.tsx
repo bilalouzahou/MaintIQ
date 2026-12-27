@@ -76,7 +76,7 @@ export function Comparison({ x }: Props) {
       </article>
       <article>
         <h2>Annual alternatives · estimated</h2>
-        <Link to={"/energy?tab=2&asset=" + encodeURIComponent(x.a.id)}>
+        <Link to={"/studio?mode=energy&asset=" + encodeURIComponent(x.a.id)}>
           Model an efficiency scenario ↗
         </Link>
         <p>
