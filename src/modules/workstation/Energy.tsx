@@ -1,6 +1,11 @@
 import { processAssets } from "../../app/navigation";
 import { ProcessFilter } from "./ProcessFilter";
-import { useNavigate } from "react-router-dom";
+import { simulateEnergy } from "../../engineering/simulation";
+import {
+  Parameter,
+  Pair,
+  Legend,
+} from "../../components/visual/SimulationTools";
 import { Equipment } from "../../components/visual/Equipment";
 import { Path } from "../../components/visual/Instruments";
 import { useState } from "react";
@@ -16,7 +21,7 @@ import {
 import { value, tag } from "./Shared";
 export function Energy() {
   const { data: d, settings: s } = useStore();
-  const navigate = useNavigate();
+
   const [id, focus] = useState("");
   const [windowSize, range] = useState("12");
   const options = processAssets(d.assets);
@@ -33,6 +38,7 @@ export function Energy() {
       .filter((x) => byId.has(x.assetId))
       .map((x) => resolve(d, s, x)),
     p = potential(cases);
+  const target = byId.get(id || equipment[0]?.id) ?? assets[0];
   function chart(title: string, key: "kWh") {
     const max = Math.max(...monthly.map((r) => r[key])) || 1;
     return (
@@ -93,10 +99,10 @@ export function Energy() {
           Largest load<b>{t.kWh ? tag(equipment[0].id) : "—"}</b>
         </div>
         <div>
-          Potential savings<b>{value(p.kWh, "kWh/year")}</b>
+          Saved plans · energy<b>{value(p.kWh, "kWh/year")}</b>
         </div>
         <div>
-          Net savings<b>{value(p.net, "€/year")}</b>
+          Saved plans · net<b>{value(p.net, "€/year")}</b>
         </div>
       </div>
       <p>
@@ -104,6 +110,7 @@ export function Energy() {
         {assets.length * period.length} monthly logs. Annual savings use the
         best positive net proposal per asset with reduced energy.
       </p>
+      {target && <EnergyTrial key={target.id} id={target.id} />}
       <div className="charts">
         {equipment.length > 0 && (
           <article>
@@ -131,14 +138,7 @@ export function Energy() {
                     <button
                       key={machine.id}
                       title={machine.name}
-                      onClick={() =>
-                        id
-                          ? navigate(
-                              "/studio?mode=energy&asset=" +
-                                encodeURIComponent(id),
-                            )
-                          : focus(machine.id)
-                      }
+                      onClick={() => focus(id ? "" : machine.id)}
                     >
                       <svg
                         className="branch"
@@ -171,7 +171,7 @@ export function Energy() {
             <small>
               Bars show share of filtered total. Paths indicate simulated
               operation only. Select equipment to{" "}
-              {id ? "model an improvement" : "inspect monthly use"}.
+              {id ? "show all loads" : "inspect monthly use"}.
             </small>
           </article>
         )}
@@ -198,5 +198,92 @@ export function Energy() {
         </article>
       )}
     </div>
+  );
+}
+
+function EnergyTrial({ id }: { id: string }) {
+  const { data, settings } = useStore();
+  const log = data.energy.filter(
+    (e) => e.assetId === id && months.includes(e.month),
+  );
+  const machine = data.assets.find((a) => a.id === id)!;
+  const annual = totals(log.map((e) => estimate(e, machine, settings)));
+  const [input, set] = useState({
+    power: annual.hours
+      ? Number((annual.kWh / annual.hours).toFixed(3))
+      : machine.ratedKW,
+    hours: annual.hours,
+    price: settings.tariff,
+    cut: 10,
+  });
+  const r = simulateEnergy(input);
+  return (
+    <article>
+      <h2>
+        Power reduction · {tag(id)} <small>Hypothetical annual duty</small>
+      </h2>
+      <div className="energy-trial">
+        <div>
+          <Parameter
+            label="Electrical power"
+            unit="kW"
+            n={input.power}
+            max={1e7}
+            set={(power) => set({ ...input, power })}
+            hint="Constant electrical draw during operation. Starts at mean logged power or rated input if unavailable."
+          />
+          <Parameter
+            label="Operating hours"
+            unit="h/year"
+            n={input.hours}
+            max={8760}
+            set={(hours) => set({ ...input, hours })}
+            hint="Same running hours and useful output in both cases. Initial hours sum the available 2025 logs."
+          />
+          <Parameter
+            label="Electricity price"
+            unit="€/kWh"
+            n={input.price}
+            max={1000}
+            set={(price) => set({ ...input, price })}
+          />
+          <Parameter
+            label="Power reduction"
+            unit="%"
+            slider
+            n={input.cut}
+            max={100}
+            set={(cut) => set({ ...input, cut })}
+          />
+        </div>
+        <div>
+          {r ? (
+            <>
+              <Legend />
+              <Pair
+                label="Consumption"
+                unit="kWh"
+                base={r.base}
+                next={r.next}
+              />
+              <div className="impact" aria-live="polite">
+                <div>
+                  Energy saved<b>{value(r.saved, "kWh/year")}</b>
+                </div>
+                <div>
+                  Cost saved<b>{value(r.annual, "€/year")}</b>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p role="alert">Check input ranges.</p>
+          )}
+          <small>
+            Constant power · unchanged hours and output · {log.length}/12 months
+            logged in 2025. Select equipment to change the example.
+          </small>
+        </div>
+      </div>
+    </article>
   );
 }

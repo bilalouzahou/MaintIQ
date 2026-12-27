@@ -1,7 +1,7 @@
 import { Equipment } from "../../components/visual/Equipment";
 import { Path } from "../../components/visual/Instruments";
-import { useState } from "react";
-import { Minus, Plus, Scan, Waypoints } from "lucide-react";
+import { useRef, useState } from "react";
+import { RotateCcw, Minus, Plus, Scan, Waypoints } from "lucide-react";
 import type { Asset } from "../../models";
 import { useStore } from "../../store";
 
@@ -24,7 +24,22 @@ export function Schematic({
   choose: (id: string) => void;
 }) {
   const all = useStore((s) => s.data.assets);
-  const [zoom, set] = useState(1);
+  const initial = { zoom: 1, x: 0, y: 0 };
+  const [view, set] = useState(initial);
+  const { zoom, x, y } = view;
+  const drag = useRef<{ pointer: number; left: number; top: number } | null>(
+    null,
+  );
+  const [moving, move] = useState(false);
+  function update(scale: number, left: number, top: number) {
+    const limit = (scale - 1) * 50;
+    const clamp = (v: number) => Math.max(-limit, Math.min(limit, v));
+    set({ zoom: scale, x: clamp(left), y: clamp(top) });
+  }
+  function resize(step: number) {
+    const next = Math.min(3, Math.max(1, zoom + step));
+    update(next, (x * next) / zoom, (y * next) / zoom);
+  }
   const runs = (id: string) =>
     all.some((a) => a.id === id && a.status === "Operational");
   const loop = runs("HEX-001") && runs("CHL-001");
@@ -38,25 +53,75 @@ export function Schematic({
         <button
           title="Zoom out"
           disabled={zoom <= 1}
-          onClick={() => set(zoom - 0.25)}
+          onClick={() => resize(-0.25)}
         >
           <Minus />
         </button>
-        <button title="Fit schematic" onClick={() => set(1)}>
+        <button title="Fit schematic" onClick={() => set(initial)}>
           <Scan />
         </button>
         <button
           title="Zoom in"
-          disabled={zoom >= 2}
-          onClick={() => set(zoom + 0.25)}
+          disabled={zoom >= 3}
+          onClick={() => resize(0.25)}
         >
           <Plus />
         </button>
+        <button title="Reset zoom and position" onClick={() => set(initial)}>
+          <RotateCcw />
+        </button>
+        <small aria-live="polite">{zoom * 100}%</small>
       </h2>
-      <div className="drawing">
+      <div
+        className="drawing"
+        data-zoomed={zoom > 1}
+        data-moving={moving}
+        onPointerDown={(e) => {
+          if (zoom === 1 || e.button !== 0 || !e.isPrimary) return;
+          drag.current = {
+            pointer: e.pointerId,
+            left: e.clientX,
+            top: e.clientY,
+          };
+        }}
+        onPointerMove={(e) => {
+          const start = drag.current;
+          if (!start || start.pointer !== e.pointerId || !(e.buttons & 1))
+            return;
+          const dx = e.clientX - start.left,
+            dy = e.clientY - start.top;
+          const el = e.currentTarget;
+          if (!el.hasPointerCapture(e.pointerId)) {
+            if (Math.hypot(dx, dy) < 4) return;
+            el.setPointerCapture(e.pointerId);
+            move(true);
+          }
+          update(
+            zoom,
+            x + (100 * dx) / el.clientWidth,
+            y + (100 * dy) / el.clientHeight,
+          );
+          start.left = e.clientX;
+          start.top = e.clientY;
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+          move(false);
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+          move(false);
+        }}
+        onLostPointerCapture={() => {
+          drag.current = null;
+          move(false);
+        }}
+      >
         <svg
           viewBox="0 0 880 400"
-          style={{ width: zoom * 100 + "%" }}
+          style={{
+            transform: "translate(" + x + "%, " + y + "%) scale(" + zoom + ")",
+          }}
           aria-label="Simplified cooling loop and compressed air utilities"
         >
           <Path

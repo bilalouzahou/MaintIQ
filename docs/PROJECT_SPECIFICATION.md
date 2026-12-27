@@ -57,7 +57,7 @@ Use a desktop-first industrial engineering workstation with a floating bottom na
 
 ## 4. Workspace navigation
 
-Phase 11A supersedes the original interface requirements below. The floating dock contains Monitoring, Reliability, Energy and Simulator. Settings is available in the header. See the README for the nine-asset presentation scope. The following sections document the original engineering capabilities and data model.
+Phase 11B keeps the pump strategy simulator separate from the constant-power trial in Energy. The four-workspace design supersedes the original interface requirements below. The floating dock contains Monitoring, Reliability, Energy and Simulator. Settings is available in the header. See the README for the nine-asset presentation scope. The following sections document the original engineering capabilities and data model.
 
 ## 5. Operations Center
 

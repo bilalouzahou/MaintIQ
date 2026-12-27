@@ -6,10 +6,10 @@ test.each([
   ["/", "Equipment inspector"],
   ["/reliability", "Failure causes"],
   ["/energy", "Monthly consumption"],
-  ["/studio", "Lower mean vibration"],
-  ["/studio?mode=maintenance", "New investigation"],
-  ["/studio?mode=reliability&asset=CMP-001", "Initial → reassessed"],
-  ["/studio?mode=energy&asset=CMP-001", "Save scenario"],
+  ["/studio", "Condition-based"],
+  ["/studio", "Baseline MTBF"],
+  ["/reliability", "Risk ·"],
+  ["/energy", "Power reduction"],
   ["/studio?mode=reports", "Report type"],
 ])("Focused view %s renders stored data", (path, label) => {
   const html = renderToStaticMarkup(
@@ -18,6 +18,10 @@ test.each([
     </MemoryRouter>,
   );
   expect(html).toContain(label);
+  if (path === "/studio") expect(html).not.toContain("Power reduction");
+  expect(html).not.toContain(
+    "Engineering Portfolio Prototype — Simulated Data",
+  );
   expect(html.match(/<nav[^]*?<\/nav>/)?.[0].match(/<a /g)).toHaveLength(4);
   expect(html).not.toMatch(/NaN|Infinity/);
 });

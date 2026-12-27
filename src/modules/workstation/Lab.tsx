@@ -1,6 +1,11 @@
 import { processAssets } from "../../app/navigation";
 import { ProcessFilter } from "./ProcessFilter";
-import { priority, recommendation, verified } from "../../engineering/safety";
+import {
+  priority,
+  recommendation,
+  verified,
+  score,
+} from "../../engineering/safety";
 import {
   ResponsiveContainer,
   BarChart,
@@ -79,7 +84,22 @@ function Analysis({
     <>
       <div className="strip">
         {[6, 7, 8, 1, 4, 5].map((i) => (
-          <div key={i}>
+          <div
+            key={i}
+            title={
+              [
+                "",
+                "Failures in the selected period",
+                "",
+                "",
+                "Total recorded work order downtime",
+                "Recorded work order cost",
+                "Mean time between failures = operating hours ÷ failures",
+                "Mean time to repair = active repair hours ÷ completed corrective repairs",
+                "Operating time ÷ (operating time + downtime) × 100",
+              ][i]
+            }
+          >
             {headings[i]}
             <b>{figures[i]}</b>
           </div>
@@ -179,9 +199,24 @@ function Analysis({
           {d.hazards
             .filter((h) => assets.some((a) => a.id === h.assetId))
             .map((h) => (
-              <p key={h.id}>
-                {tag(h.assetId)} · {h.description}
-              </p>
+              <section key={h.id}>
+                <h3>
+                  {tag(h.assetId)} · {h.description}
+                </h3>
+                {d.risks
+                  .filter((r) => r.hazardId === h.id)
+                  .map((r) => (
+                    <p
+                      key={r.id}
+                      title="Likelihood × severity. Ordinal scores do not measure accident probability."
+                    >
+                      Risk · {r.likelihood} × {r.severity} = {score(r)} →{" "}
+                      {r.residual.likelihood} × {r.residual.severity} ={" "}
+                      {score(r.residual)} ·{" "}
+                      {h.status === "Verified" ? "verified" : "proposed"}
+                    </p>
+                  ))}
+              </section>
             ))}
         </details>
       </article>

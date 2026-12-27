@@ -22,7 +22,6 @@ export function Shell() {
   const { pathname } = useLocation();
   const active = workspaces.find((w) => w.path === pathname);
   useEffect(() => {
-    window.scrollTo(0, 0);
     document.title = active
       ? defaults.name + " · " + active.title
       : defaults.name;
@@ -88,7 +87,6 @@ export function Shell() {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        <footer>Engineering Portfolio Prototype — Simulated Data</footer>
       </main>
     </div>
   );

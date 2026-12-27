@@ -14,7 +14,7 @@ MaintIQ is a local-first industrial engineering portfolio project. It uses a sha
 - Trace a failure mode or hazard to controls, corrective work and evidence of effectiveness.
 - Estimate the energy, emissions and financial implications of an intervention while keeping its assumptions visible.
 
-Phase 11A presents nine items of equipment from the original 20-asset dataset. The reference date is 31 December 2025. The full dataset remains in local storage and JSON backups. Settings and theme controls are in the header.
+Phase 11B presents nine items of equipment from the original 20-asset dataset. The reference date is 31 December 2025. The full dataset remains in local storage and JSON backups. Settings and theme controls are in the header.
 
 ## Four engineering workspaces
 
@@ -22,14 +22,20 @@ Phase 11A presents nine items of equipment from the original 20-asset dataset. T
 | --- | --- |
 | Monitoring | Select a station or utility to inspect condition, specifications, operating time, alerts and simulated trends. |
 | Reliability | Compare failure counts, repair time, availability and cost. Rank causes by count, downtime or cost and expand FMEA for safety context. |
-| Energy | Select a load to inspect monthly estimates and open its efficiency scenario. |
-| Simulator | Explore the pump case, review historical comparisons, compare maintenance proposals, model savings or generate reports. |
+| Energy | Select a load to inspect monthly estimates and adjust constant power, hours, tariff and power reduction. |
+| Simulator | Explore the pump case, review historical comparisons, compare three editable maintenance strategies or generate reports. |
 
 ## Integrated case study
 
 ### Cooling pump reliability · PMP-001
 
 Compare the six months before and after coupling realignment and seal replacement. Each period contains 2,700 operating hours. Failures fall from three to one, so MTBF rises from 900 to 2,700 hours. Mean sampled vibration falls from 8 to 2.5 mm/s. The comparison illustrates an association. Two short windows cannot establish causation.
+
+## Interactive assumptions
+
+Simulator uses January–June pump MTBF and MTTR as editable starting values. Scheduled time includes operation and active repair. Annual repair downtime equals scheduled hours × MTTR / (MTBF + MTTR). First-year benefit equals hours avoided × hourly loss less incremental intervention cost. Planned stops, delays and production changes are excluded. The illustrative strategy inputs are sensitivity examples without empirical calibration.
+
+Energy starts with the selected load or largest contributor. Initial power is annual logged energy divided by running hours, falling back to rated input. The trial uses a flat tariff and unchanged operating hours and assumes the same useful output. Verify feasibility separately. Neither trial changes saved data or enters historical reports.
 
 ## Methods and assumptions
 
