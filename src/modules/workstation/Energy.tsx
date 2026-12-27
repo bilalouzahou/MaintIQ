@@ -19,6 +19,13 @@ import {
   potential,
 } from "../../engineering/sustainability";
 import { value, tag } from "./Shared";
+function consumption(kWh: number | null, annual = false) {
+  const scale = kWh !== null && kWh >= 1000;
+  return value(
+    scale ? kWh / 1000 : kWh,
+    (scale ? "MWh" : "kWh") + (annual ? "/year" : ""),
+  );
+}
 export function Energy() {
   const { data: d, settings: s } = useStore();
 
@@ -68,7 +75,7 @@ export function Energy() {
     );
   }
   return (
-    <div className="desk">
+    <div className="desk energy">
       <div className="toolbar">
         <h1>Energy</h1>
         <ProcessFilter
@@ -90,7 +97,7 @@ export function Energy() {
           </b>
         </div>
         <div>
-          Est. consumption<b>{value(rows.length ? t.kWh : null, "kWh")}</b>
+          Est. consumption<b>{consumption(rows.length ? t.kWh : null)}</b>
         </div>
         <div>
           Operating cost<b>{value(rows.length ? t.eur : null, "€")}</b>
@@ -99,17 +106,16 @@ export function Energy() {
           Largest load<b>{t.kWh ? tag(equipment[0].id) : "—"}</b>
         </div>
         <div>
-          Saved plans · energy<b>{value(p.kWh, "kWh/year")}</b>
+          Saved plans · energy<b>{consumption(p.kWh, true)}</b>
         </div>
         <div>
           Saved plans · net<b>{value(p.net, "€/year")}</b>
         </div>
       </div>
-      <p>
-        Simulated input × load × hours · {rows.length} of{" "}
-        {assets.length * period.length} monthly logs. Annual savings use the
-        best positive net proposal per asset with reduced energy.
-      </p>
+      <small title="Input × load × hours. Savings use the highest positive net proposal per asset with reduced energy.">
+        {rows.length}/{assets.length * period.length} monthly logs · saved plans
+        use annual estimates
+      </small>
       {target && <EnergyTrial key={target.id} id={target.id} />}
       <div className="charts">
         {equipment.length > 0 && (
@@ -120,7 +126,7 @@ export function Energy() {
             <div className="power-map technical-stage">
               <div>
                 <small>Estimated input</small>
-                <strong>{value(t.kWh, "kWh")}</strong>
+                <strong>{consumption(t.kWh)}</strong>
                 {id && (
                   <button className="badge" onClick={() => focus("")}>
                     Clear asset filter
@@ -169,9 +175,9 @@ export function Energy() {
               </div>
             </div>
             <small>
-              Bars show share of filtered total. Paths indicate simulated
-              operation only. Select equipment to{" "}
-              {id ? "show all loads" : "inspect monthly use"}.
+              {id
+                ? "Select to show all loads."
+                : "Select a load to inspect its monthly use."}
             </small>
           </article>
         )}
@@ -179,22 +185,24 @@ export function Energy() {
       </div>
       {!id && (
         <article>
-          <h2>Equipment comparison · estimated consumption</h2>
-          {equipment.map((g) => (
-            <button
-              className="flex w-full items-center gap-3"
-              key={g.id}
-              onClick={() => focus(g.id)}
-            >
-              {tag(g.id)}
-              <progress
-                className="min-w-0 flex-1"
-                max={equipment[0].kWh || 1}
-                value={g.kWh}
-              />
-              {value(g.kWh, "kWh")} · {value(g.eur, "€")}
-            </button>
-          ))}
+          <details>
+            <summary>Compare all loads · {equipment.length} assets</summary>
+            {equipment.map((g) => (
+              <button
+                className="energy-load"
+                key={g.id}
+                onClick={() => focus(g.id)}
+              >
+                {tag(g.id)}
+                <progress
+                  className="min-w-0 flex-1"
+                  max={equipment[0].kWh || 1}
+                  value={g.kWh}
+                />
+                {value(g.kWh, "kWh")} · {value(g.eur, "€")}
+              </button>
+            ))}
+          </details>
         </article>
       )}
     </div>
@@ -268,7 +276,7 @@ function EnergyTrial({ id }: { id: string }) {
               />
               <div className="impact" aria-live="polite">
                 <div>
-                  Energy saved<b>{value(r.saved, "kWh/year")}</b>
+                  Energy saved<b>{consumption(r.saved, true)}</b>
                 </div>
                 <div>
                   Cost saved<b>{value(r.annual, "€/year")}</b>
@@ -280,7 +288,7 @@ function EnergyTrial({ id }: { id: string }) {
           )}
           <small>
             Constant power · unchanged hours and output · {log.length}/12 months
-            logged in 2025. Select equipment to change the example.
+            logged in 2025.
           </small>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { Compare } from "../../components/visual/Instruments";
 import { processAssets } from "../../app/navigation";
 import { ProcessFilter } from "./ProcessFilter";
 import {
@@ -63,7 +64,15 @@ function Analysis({
   const groups = pareto(d, report.failures, basis);
   const modes = d.fmea
     .filter((f) => assets.some((a) => a.id === f.assetId))
-    .sort((a, b) => b.severity - a.severity || priority(b) - priority(a));
+    .sort(
+      (a, b) =>
+        Math.max(b.severity, b.revised.severity) -
+          Math.max(a.severity, a.revised.severity) || priority(b) - priority(a),
+    );
+  const maximum = Math.max(
+    0,
+    ...modes.flatMap((f) => [priority(f), priority(f.revised)]),
+  );
   const [trend, choose] = useState("count");
   const history = period.map((month) => {
     const r = reliability(d, assets, [month]);
@@ -118,7 +127,7 @@ function Analysis({
           <ResponsiveContainer width="100%" height={210}>
             <BarChart data={history}>
               <XAxis dataKey="month" />
-              <YAxis />
+              <YAxis allowDecimals={trend !== "count"} width={46} />
               <Tooltip
                 contentStyle={{ background: "var(--panel)" }}
                 cursor={{ fill: "var(--water)" }}
@@ -145,13 +154,11 @@ function Analysis({
             selected={basis}
             set={(v) => set(v as Basis)}
           />
-          <p>
-            Includes recorded amounts from linked orders for matching failures,
-            regardless of order month. Unlinked failures contribute only to
-            count.
+          <p title="Linked orders count regardless of order month. Unlinked failures contribute only to event counts.">
+            Ranked by selected measure · cumulative share
           </p>
           {groups.map((g) => (
-            <div key={g.cause} className="flex items-center gap-3">
+            <div key={g.cause} className="pareto-row">
               <span>{g.cause}</span>
               <progress
                 className="min-w-0 flex-1"
@@ -162,40 +169,66 @@ function Analysis({
                 g[basis],
                 basis === "count" ? "" : basis === "costEUR" ? "€" : "h",
               )}{" "}
-              · {value(g.cumulative, "%")} cumulative
+              {value(g.cumulative, "%")}
             </div>
           ))}
           {!groups.length && <p>No failures in this period.</p>}
         </article>
       </div>
       <article>
-        <details>
-          <summary>FMEA / AMDEC · {modes.length} current failure modes</summary>
-          <p>
-            RPN = severity × occurrence × detection. Review severity 9–10 first,
-            regardless of RPN. Scores alone cannot establish safety.
-          </p>
+        <h2>
+          FMEA / AMDEC <small>{modes.length} failure modes</small>
+        </h2>
+        <p data-state="High">
+          Review severity 9–10 first. RPN alone cannot establish safety.
+        </p>
+        <div className="mode-cards">
           {modes.map((f) => {
             const action = recommendation(d, f);
+            const high = Math.max(f.severity, f.revised.severity) >= 9;
             return (
               <section key={f.id}>
-                <h3>
-                  {tag(f.assetId)} · {f.mode}
-                </h3>
-                <p>
-                  {f.cause} → {f.system}
-                </p>
-                <p>
-                  RPN {f.severity} × {f.occurrence} × {f.detection} ={" "}
-                  {priority(f)} → {priority(f.revised)} (
-                  {verified(action) ? "verified" : "proposed"})
-                </p>
-                <p>
-                  {action.action} · {action.status}
-                </p>
+                <div className="flex justify-between gap-2">
+                  {tag(f.assetId)}
+                  <small data-state={verified(action) ? "Normal" : "Watch"}>
+                    {verified(action) ? "Verified" : "Proposed"}
+                  </small>
+                </div>
+                <h3>{f.mode}</h3>
+                {high && (
+                  <strong data-state="Critical">
+                    High severity · review first
+                  </strong>
+                )}
+                <Compare
+                  maximum={maximum}
+                  label="Initial RPN → reassessed RPN"
+                  before={priority(f)}
+                  after={priority(f.revised)}
+                />
+                <details>
+                  <summary>Cause, scores and action</summary>
+                  <p>
+                    {f.cause} → {f.local} → {f.system}
+                  </p>
+                  <p>Severity × occurrence × detection</p>
+                  <p>
+                    {f.severity} × {f.occurrence} × {f.detection} →{" "}
+                    {f.revised.severity} × {f.revised.occurrence} ×{" "}
+                    {f.revised.detection}
+                  </p>
+                  <p>
+                    {action.action} · {action.status}
+                  </p>
+                </details>
               </section>
             );
           })}
+        </div>
+      </article>
+      <article>
+        <details>
+          <summary>Occupational hazards · likelihood × severity</summary>
           {d.hazards
             .filter((h) => assets.some((a) => a.id === h.assetId))
             .map((h) => (

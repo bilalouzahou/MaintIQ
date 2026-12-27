@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
+  CartesianGrid,
   LineChart,
   Line,
   XAxis,
@@ -57,11 +58,22 @@ function Pump({ pump }: { pump: Asset }) {
             Vibration · 2025 <span className="unit">mm/s</span>
           </h3>
           {vibration.length ? (
-            <ResponsiveContainer width="100%" height={122}>
+            <ResponsiveContainer width="100%" height={150}>
               <LineChart data={vibration} margin={{ right: 14, top: 8 }}>
+                <CartesianGrid
+                  vertical={false}
+                  stroke="var(--line)"
+                  strokeDasharray="4 4"
+                />
                 <XAxis
                   dataKey="date"
-                  tickFormatter={(v) => String(v).slice(5, 7)}
+                  tickFormatter={(v) =>
+                    new Date(v).toLocaleString("en", {
+                      month: "short",
+                      timeZone: "UTC",
+                    })
+                  }
+                  minTickGap={18}
                   height={24}
                 />
                 <YAxis width={26} />
@@ -79,19 +91,9 @@ function Pump({ pump }: { pump: Asset }) {
           ) : (
             <p>No vibration samples.</p>
           )}
-          <p>
-            <strong>Problem</strong> · Recurrent failures and high vibration.
-          </p>
-          <p>
-            <strong>Intervention</strong> · Check alignment and seal condition.
-          </p>
-          <p>
-            <strong>Recommendation</strong> · Compare vibration and failures at
-            equivalent duty before adopting a strategy.
-          </p>
+          <p>Recurring vibration · check alignment and seals.</p>
           <p data-state="High">
-            Reliability gains do not establish safety. Review isolation and
-            guarding separately.
+            Review isolation and guarding independently of reliability.
           </p>
           {x.safety.map((f) => (
             <p data-state="Critical" key={f.id}>
@@ -101,10 +103,7 @@ function Pump({ pump }: { pump: Asset }) {
         </article>
         <article>
           <h2>Operating assumptions</h2>
-          <small>
-            Starting values from Jan–Jun 2025 where available. Costs and
-            improvements are hypothetical.
-          </small>
+          <small>Jan–Jun 2025 baseline · hypothetical costs and gains.</small>
           <Parameter
             label="Baseline MTBF"
             unit="h"
@@ -135,16 +134,17 @@ function Pump({ pump }: { pump: Asset }) {
             max={1e9}
             set={(rate) => change({ ...baseline, rate })}
           />
-          <h3>{strategies[index]} maintenance</h3>
-          <small>
-            {
+          <h3
+            title={
               [
-                "Repair after failure. The unchanged duty serves as the reference.",
-                "Scheduled alignment checks and seal work may prevent failures and shorten repairs.",
-                "Vibration alerts may allow earlier intervention and advance preparation of spares.",
+                "Repair after failure",
+                "Scheduled alignment and seal checks",
+                "Plan repairs using vibration alerts",
               ][index]
             }
-          </small>
+          >
+            {strategies[index]} maintenance
+          </h3>
           <Parameter
             label="MTBF gain"
             unit="%"
@@ -205,7 +205,7 @@ function Pump({ pump }: { pump: Asset }) {
             <p role="alert">Check input ranges.</p>
           )}
           <h3>Compare strategies</h3>
-          <small>First-year net benefit · select a strategy to edit.</small>
+          <small>Select a strategy to edit.</small>
           {strategies.map((name, i) => (
             <button
               key={name}
@@ -235,10 +235,11 @@ function Pump({ pump }: { pump: Asset }) {
         <details>
           <summary>Model assumptions and historical comparison</summary>
           <p>
-            Scheduled time includes operation and active corrective repair.
-            Inherent availability = MTBF ÷ (MTBF + MTTR). Repair downtime =
-            scheduled hours × unavailable fraction. Excludes planned stops and
-            logistics delays.
+            Compare vibration and failures at equivalent duty before adopting a
+            strategy. Scheduled time includes operation and active corrective
+            repair. Inherent availability = MTBF ÷ (MTBF + MTTR). Repair
+            downtime = scheduled hours × unavailable fraction. Excludes planned
+            stops and logistics delays.
           </p>
           <p>
             First-year net benefit = avoided repair hours × hourly loss −

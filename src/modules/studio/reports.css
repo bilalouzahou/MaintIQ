@@ -36,7 +36,58 @@
 .desk .report th {
   vertical-align: top;
 }
+
+.desk dialog.report-preview {
+  width: min(940px, 94vw);
+  max-height: 90dvh;
+  padding: 0 16px 16px;
+}
+.report-preview > .toolbar {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 3;
+  padding-block: 12px;
+}
+.report-preview .report .overflow-auto {
+  max-height: none;
+}
+@media screen {
+  .report-print {
+    display: none;
+  }
+}
 @media print {
+  dialog.report-preview {
+    display: none !important;
+  }
+  .report[data-kind="summary"] section:nth-of-type(4) {
+    break-before: page;
+  }
+  .desk .report[data-kind="summary"] :is(td, th) {
+    font-size: var(--body-size);
+    padding: 7px;
+  }
+  .desk .report .overflow-auto {
+    max-height: none;
+    overflow: visible;
+  }
+  body:has(.report) :is(.shell, main, article, details, div):has(.report),
+  .desk .report {
+    animation: none !important;
+    transition: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  details:has(.report) > summary {
+    display: none !important;
+  }
+  details:has(.report)::details-content {
+    display: block;
+  }
+
   @page {
     size: A4;
     margin: 16mm;

@@ -7,6 +7,7 @@ import { estimate } from "../engineering/sustainability";
 import { investigationSections } from "./investigation";
 
 export const types = {
+  summary: "Engineering summary",
   asset: "Asset technical assessment",
   reliability: "Reliability and maintenance report",
   safety: "Safety and risk assessment",
@@ -41,7 +42,7 @@ export function report(d: Dataset, s: ApplicationSettings, c: Config) {
   const x = investigate(d, s, a, c.period);
 
   const all = c.kind === "integrated",
-    technical = all || c.kind === "asset";
+    technical = c.kind === "summary" || all || c.kind === "asset";
   const reliability = technical || c.kind === "reliability",
     safety = technical || c.kind === "safety",
     energy = technical || c.kind === "energy";
@@ -95,64 +96,136 @@ export function report(d: Dataset, s: ApplicationSettings, c: Config) {
   ]
     .filter(Boolean)
     .join(" ");
-  table(
-    "Equipment profile",
-    ["Property", "Value"],
-    [
+  if (c.kind === "summary") {
+    const r = x.report;
+    table(
+      "Operating performance",
+      ["Operating time (h)", "Failures", "Downtime (h)", "Maintenance (EUR)"],
+      [[r.hours, r.failures.length, r.downtime, r.costEUR]],
+    );
+    table(
+      "Reliability",
       [
-        "Facility and location",
-        d.facilities.find((f) => f.id === a.facilityId)?.name +
-          " · " +
-          a.location,
+        "MTBF (h)",
+        "MTTR (h)",
+        "Observed availability (%)",
+        "Inherent availability (%)",
       ],
-      ["Category and model", [a.category, a.manufacturer, a.model].join(" · ")],
-      ["Installed", a.installed],
-      ["Criticality", a.criticality],
-      ["Electrical rating (kW)", a.ratedKW],
-      ...specs[a.category].map((name, i) => [name, a.values[i]]),
-    ],
-  );
-  if (technical)
-    table(
-      "Simulated measurements",
-      ["UTC", "Vibration (mm/s)", "Temp. (°C)", "Pressure (bar)", "Input (kW)"],
-      d.measurements
-        .filter(
-          (m) =>
-            m.assetId === a.id && x.period.includes(m.timestamp.slice(0, 7)),
-        )
-        .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
-        .map((m) => [
-          m.timestamp,
-          m.vibrationMmS,
-          m.temperatureC,
-          m.pressureBar,
-          m.powerKW,
-        ]),
+      [[r.mtbf, r.mttr, r.availability, r.inherent]],
+      "Observed availability includes recorded stops. Inherent availability uses mean operating and active repair times.",
     );
-  if (reliability) reliabilityTables(table, d, x);
-  if (safety) safetyTables(table, x);
-  if (safety || reliability)
     table(
-      "Action register at review",
-      ["ID and source", "Action", "Owner", "Due", "Status and review"],
-      x.actions
-        .filter((t) => safety || ["fmea", "failures"].includes(t.source))
-        .map((t) => [
-          t.id + " · " + t.sourceId,
-          t.action,
-          t.owner,
-          t.due,
-          [t.status, t.evidence, t.verification].filter(Boolean).join(" · "),
-        ]),
+      "Estimated electricity",
+      ["Rated power (kW)", "Logs", "Consumption (kWh)", "Cost (EUR)"],
+      [[a.ratedKW, x.count, x.energy?.kWh, x.energy?.eur]],
+      "Recorded months only. Energy equals input power × load fraction × operating hours.",
     );
-  if (energy) energyTables(table, d, s, x);
-  table(
-    "Findings and recommendations",
-    ["Priority", "Finding", "Evidence", "Recommendation"],
-    findings.map((f) => [f.level, f.title, f.refs.join(", "), f.suggestion]),
-  );
-  if (study) sections.push(...study.sections);
+    table(
+      "Failure modes",
+      ["Mode", "Severity", "Initial RPN", "Reassessed RPN", "Action status"],
+      x.modes.map(({ f, action }) => [
+        f.mode,
+        f.severity,
+        priority(f),
+        priority(f.revised),
+        action.status,
+      ]),
+      "Review severity 9–10 first. Retain initial priority until verification or closure.",
+    );
+    table(
+      "Occupational hazards",
+      ["Hazard", "Initial risk", "Active risk", "Status"],
+      x.risks.map(({ h, r, active }) => [
+        h.description,
+        score(r),
+        active,
+        h.status,
+      ]),
+      "Likelihood × severity. Hazard scores and RPN use different scales.",
+    );
+    const ranked = [
+      ...x.safety,
+      ...findings.filter((f) => !x.safety.includes(f)),
+    ];
+    table(
+      "Review priorities",
+      ["Priority", "Finding", "Recommendation"],
+      ranked.slice(0, 4).map((f) => [f.level, f.title, f.suggestion]),
+      ranked.length > 4
+        ? "Showing four of " +
+            ranked.length +
+            " findings. See the integrated report for all findings."
+        : undefined,
+    );
+  } else {
+    table(
+      "Equipment profile",
+      ["Property", "Value"],
+      [
+        [
+          "Facility and location",
+          d.facilities.find((f) => f.id === a.facilityId)?.name +
+            " · " +
+            a.location,
+        ],
+        [
+          "Category and model",
+          [a.category, a.manufacturer, a.model].join(" · "),
+        ],
+        ["Installed", a.installed],
+        ["Criticality", a.criticality],
+        ["Electrical rating (kW)", a.ratedKW],
+        ...specs[a.category].map((name, i) => [name, a.values[i]]),
+      ],
+    );
+    if (technical)
+      table(
+        "Simulated measurements",
+        [
+          "UTC",
+          "Vibration (mm/s)",
+          "Temp. (°C)",
+          "Pressure (bar)",
+          "Input (kW)",
+        ],
+        d.measurements
+          .filter(
+            (m) =>
+              m.assetId === a.id && x.period.includes(m.timestamp.slice(0, 7)),
+          )
+          .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
+          .map((m) => [
+            m.timestamp,
+            m.vibrationMmS,
+            m.temperatureC,
+            m.pressureBar,
+            m.powerKW,
+          ]),
+      );
+    if (reliability) reliabilityTables(table, d, x);
+    if (safety) safetyTables(table, x);
+    if (safety || reliability)
+      table(
+        "Action register at review",
+        ["ID and source", "Action", "Owner", "Due", "Status and review"],
+        x.actions
+          .filter((t) => safety || ["fmea", "failures"].includes(t.source))
+          .map((t) => [
+            t.id + " · " + t.sourceId,
+            t.action,
+            t.owner,
+            t.due,
+            [t.status, t.evidence, t.verification].filter(Boolean).join(" · "),
+          ]),
+      );
+    if (energy) energyTables(table, d, s, x);
+    table(
+      "Findings and recommendations",
+      ["Priority", "Finding", "Evidence", "Recommendation"],
+      findings.map((f) => [f.level, f.title, f.refs.join(", "), f.suggestion]),
+    );
+    if (study) sections.push(...study.sections);
+  }
   return {
     title: c.title?.trim() || types[c.kind],
     type: types[c.kind],
@@ -173,7 +246,7 @@ export function report(d: Dataset, s: ApplicationSettings, c: Config) {
         : "No applicable rule triggered. Confirm record completeness before drawing conclusions."),
     limitations: [
       "Simulated portfolio data. Missing values appear as dashes. Shared equipment and timing do not establish causation or certify safety. Registers and latest alerts use the review date.",
-      energy
+      energy && c.kind !== "summary"
         ? "Annual scenarios assume equivalent useful output, pressure and quality. Verify delivery independently. Savings are estimates and alternatives cannot be added."
         : "",
       study?.limits,

@@ -112,3 +112,17 @@ test("unknown asset and mismatched investigation cannot produce a report", () =>
     /investigation/,
   );
 });
+
+test("summary retains scoped values and separates RPN from hazard risk", () => {
+  const d = seed();
+  const doc = report(d, defaults, { ...base, kind: "summary", period: 6 });
+  const rows = (heading: string) =>
+    doc.sections.find((t) => t.heading === heading)!.rows;
+  expect(rows("Reliability")[0][0]).toBe(2700);
+  expect(rows("Estimated electricity")[0][1]).toBe(6);
+  expect(rows("Failure modes").length).toBeGreaterThan(0);
+  expect(rows("Occupational hazards").length).toBeGreaterThan(0);
+  expect(rows("Review priorities").length).toBeLessThanOrEqual(4);
+  expect(doc.limitations).toContain("Simulated");
+  expect(doc.sections).toHaveLength(6);
+});

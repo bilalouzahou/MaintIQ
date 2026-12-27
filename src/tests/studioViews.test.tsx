@@ -18,6 +18,11 @@ test.each([
     </MemoryRouter>,
   );
   expect(html).toContain(label);
+  if (path.includes("mode=reports")) {
+    expect(html).toContain("Preview report");
+    expect(html).toContain("Engineering summary");
+    expect(html).not.toContain("Executive summary");
+  }
   if (path === "/studio") expect(html).not.toContain("Power reduction");
   expect(html).not.toContain(
     "Engineering Portfolio Prototype — Simulated Data",

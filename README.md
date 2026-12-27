@@ -14,7 +14,7 @@ MaintIQ is a local-first industrial engineering portfolio project. It uses a sha
 - Trace a failure mode or hazard to controls, corrective work and evidence of effectiveness.
 - Estimate the energy, emissions and financial implications of an intervention while keeping its assumptions visible.
 
-Phase 11B presents nine items of equipment from the original 20-asset dataset. The reference date is 31 December 2025. The full dataset remains in local storage and JSON backups. Settings and theme controls are in the header.
+Phase 11B.1 presents nine items of equipment from the original 20-asset dataset. The reference date is 31 December 2025. The full dataset remains in local storage and JSON backups. Settings and theme controls are in the header.
 
 ## Four engineering workspaces
 
@@ -68,7 +68,7 @@ Open the URL printed by Vite, normally http://127.0.0.1:3000/. In PowerShell, us
 
 ### Reports and local data
 
-- Open **Simulator → Reports and exports** and select equipment. Choose technical, reliability, safety, energy or integrated analysis.
+- Open **Simulator → Reports and exports** and select equipment. Choose a period and select **Preview report**. The default summary separates operating performance from failure modes, hazards and review priorities. The full integrated investigation and specialist reports remain available in the report type selector.
 - Use **Print / Save as PDF** with A4 portrait and browser headers and footers disabled. Use **CSV** to download individual tables before display rounding.
 - Records and preferences stay in localStorage for the current browser profile and origin. Changing host or port opens a separate store. Clearing site data removes local edits.
 - Use **Settings → Download JSON backup** before resetting or moving data. Keep backups private because they are unencrypted. **Restore JSON backup** validates a version 4 file and asks before replacing all records and preferences. Reset restores the synthetic dataset and keeps preferences.

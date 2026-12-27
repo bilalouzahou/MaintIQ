@@ -61,13 +61,15 @@ export function Compare({
   after,
   unit = "",
   label = "Baseline → improved",
+  maximum = 0,
 }: {
   before: number;
   after: number;
   unit?: string;
   label?: string;
+  maximum?: number;
 }) {
-  const peak = Math.max(Math.abs(before), Math.abs(after), 1e-9);
+  const peak = Math.max(maximum, Math.abs(before), Math.abs(after), 1e-9);
   return (
     <div className="compare">
       <small>{label}</small>
