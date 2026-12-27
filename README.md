@@ -1,110 +1,94 @@
-![MaintIQ — Maintenance with Intelligent Analysis](public/brand/maintiq.svg)
+<img src="public/brand/maintiq.svg" width="300" alt="MaintIQ">
 
-# MaintIQ
+# MaintIQ — Maintenance with Intelligent Analysis
 
-**Maintenance with Intelligent Analysis**
+MaintIQ is a local-first decision-support application for industrial maintenance, reliability and energy performance. Engineers can trace recurring failures to individual assets, identify major electricity loads and compare the cost of maintenance strategies.
 
-MaintIQ is a local-first industrial engineering portfolio project. It uses a shared equipment register to investigate how maintenance decisions affect reliability, worker exposure and electricity use.
+**All industrial records are simulated.** The energy and maintenance scenarios are hypothetical. MaintIQ runs in the browser without a connection to plant equipment.
 
-**All engineering data is simulated.** The application has no connection to live industrial equipment. It is an educational prototype without commercial validation or safety certification.
+![Dark-mode Monitoring workspace showing the cooling loop, utility equipment and selected pump](docs/screenshots/01-monitoring-dark.png)
 
-## Engineering objectives
+*Monitoring in dark mode · The cooling loop and equipment inspector show where PMP-001 sits in the process and how its vibration changed over the year.*
 
-- Compare equipment performance over matching operating periods and distinguish repair time from total downtime.
-- Trace a failure mode or hazard to controls, corrective work and evidence of effectiveness.
-- Estimate the energy, emissions and financial implications of an intervention while keeping its assumptions visible.
+## Four workspaces
 
-Phase 11B.1 presents nine items of equipment from the original 20-asset dataset. The reference date is 31 December 2025. The full dataset remains in local storage and JSON backups. Settings and theme controls are in the header.
+| Workspace | Engineering question | What to explore |
+| --- | --- | --- |
+| **Monitoring** | Which assets need attention? | Select equipment on the schematic to review operating status, measurements, alerts and maintenance tasks. |
+| **Reliability** | Which failures have the greatest impact? | Review reliability indicators, rank causes by frequency, downtime or cost using Pareto analysis, and compare initial and reassessed risk scores in failure mode and effects analysis (FMEA/AMDEC). |
+| **Energy** | Which loads offer the most scope for savings? | Compare monthly electricity consumption and test a power reduction at constant operating hours and useful output. |
+| **Simulator** | When does an intervention pay off? | Compare corrective, preventive and condition-based maintenance using estimated repair downtime, intervention cost and first-year net benefit. |
 
-## Four engineering workspaces
+<details>
+<summary>View Monitoring in light mode, Reliability and Energy</summary>
 
-| Workspace | Engineering tasks |
-| --- | --- |
-| Monitoring | Select a station or utility to inspect condition, specifications, operating time, alerts and simulated trends. |
-| Reliability | Compare failure counts, repair time, availability and cost. Rank causes by count, downtime or cost and expand FMEA for safety context. |
-| Energy | Select a load to inspect monthly estimates and adjust constant power, hours, tariff and power reduction. |
-| Simulator | Explore the pump case, review historical comparisons, compare three editable maintenance strategies or generate reports. |
+**Monitoring · Light mode** — The same pump selection and measurements in the light theme.
 
-## Integrated case study
+![Monitoring in light mode with the primary cooling pump selected](docs/screenshots/02-monitoring-light.png)
 
-### Cooling pump reliability · PMP-001
+**Reliability** — Monthly failures, a Pareto ranking of causes and four FMEA assessments.
 
-Compare the six months before and after coupling realignment and seal replacement. Each period contains 2,700 operating hours. Failures fall from three to one, so MTBF rises from 900 to 2,700 hours. Mean sampled vibration falls from 8 to 2.5 mm/s. The comparison illustrates an association. Two short windows cannot establish causation.
+![Reliability indicators, failure history, ranked causes and FMEA risk scores](docs/screenshots/03-reliability.png)
 
-## Interactive assumptions
+**Energy** — A 10% power reduction for chiller CHL-001 would save an estimated 79.63 MWh per year under the displayed assumptions.
 
-Simulator uses January–June pump MTBF and MTTR as editable starting values. Scheduled time includes operation and active repair. Annual repair downtime equals scheduled hours × MTTR / (MTBF + MTTR). First-year benefit equals hours avoided × hourly loss less incremental intervention cost. Planned stops, delays and production changes are excluded. The illustrative strategy inputs are sensitivity examples without empirical calibration.
+![Chiller power reduction trial above the largest electrical loads and monthly consumption](docs/screenshots/04-energy.png)
 
-Energy starts with the selected load or largest contributor. Initial power is annual logged energy divided by running hours, falling back to rated input. The trial uses a flat tariff and unchanged operating hours and assumes the same useful output. Verify feasibility separately. Neither trial changes saved data or enters historical reports.
+</details>
 
-## Methods and assumptions
+## Cooling pump case study · PMP-001
 
-| Indicator | Calculation |
-| --- | --- |
-| Mean time between failures (MTBF) | Operating hours ÷ failure count |
-| Mean time to repair (MTTR) | Active repair hours ÷ completed corrective repairs |
-| Observed availability | 100 × uptime ÷ (uptime + all downtime) |
-| Estimated inherent availability | 100 × MTBF ÷ (MTBF + MTTR) |
-| FMEA risk priority number | Severity × occurrence × detection, each rated 1–10 |
-| Hazard score | Likelihood × severity, each rated 1–5 |
-| Estimated electricity | Electrical input in kW × load fraction × operating hours |
-| Cost and emissions | kWh × tariff in €/kWh or kWh × factor in kg CO₂e/kWh |
-| Simple payback | Investment ÷ positive annual financial savings |
+On 30 June 2025, the simulated maintenance team realigned the pump coupling and replaced the seal. The pump ran for 2,700 hours in each six-month period, so the failure counts cover equal operating time.
 
-Fleet reliability pools hours and events across the same scope. Missing exposure and zero denominators can leave indicators unavailable. Reporting windows cover the final 3, 6 or 12 months of 2025. Annual scenarios retain their own duty assumptions.
+| Indicator | Jan–Jun 2025 | Jul–Dec 2025 |
+| --- | ---: | ---: |
+| Failures | 3 | 1 |
+| Mean time between failures (MTBF) | 900 h | 2,700 h |
+| Mean time to repair (MTTR) | 6 h | 2 h |
+| Observed availability | 99.12% | 99.85% |
+| Mean sampled vibration | 8 mm/s | 2.5 mm/s |
 
-The default tariff and emission factor of 0.4 kg CO₂e/kWh are illustrative. The schematic shows design direction only. Motion is symbolic and does not measure speed or flow. Risk bands, findings and rankings support discussion and require independent engineering review. See the [methodology](docs/ENGINEERING_METHODOLOGY.md) for worked examples and limits.
+The pump failed less often and took less time to repair in the second half of the year. With only four failures across both periods, the comparison cannot establish how much of the improvement came from the work.
+
+**What if downtime costs three times as much?** The Simulator starts from the first six months of pump history. Raising the hourly loss from €500 to €1,500 increases the estimated first-year net benefit of preventive maintenance from €5,716 to €20,147. The assumed repair hours avoided stay the same.
+
+<details>
+<summary>Compare the two Simulator scenarios</summary>
+
+**Default · €500 per hour** — Compare all three strategies against the same pump operating schedule.
+
+![Default pump maintenance strategy comparison with preventive maintenance selected](docs/screenshots/05-simulator-default.png)
+
+**Higher downtime cost · €1,500 per hour** — Only the hourly loss changes, isolating its effect on the financial comparison.
+
+![Updated first-year benefits for the same strategies at a higher downtime cost](docs/screenshots/06-simulator-high-downtime-cost.png)
+
+</details>
+
+Observed availability includes all recorded downtime. The Simulator estimates inherent availability from MTBF and MTTR and accounts only for active repair time. Scenario changes leave historical records intact. See the [engineering methodology](docs/ENGINEERING_METHODOLOGY.md) for formulas, assumptions and worked examples.
 
 ## Run locally
 
-From the cloned repository root, use Node.js 24 and npm. The first install requires registry access unless dependencies are cached.
+Install Node.js 24 and npm. From the cloned repository directory, run
 
-~~~sh
+```sh
 npm ci
 npm run dev
-~~~
+```
 
-Open the URL printed by Vite, normally http://127.0.0.1:3000/. In PowerShell, use npm.cmd if script execution is restricted. No backend, credentials or external services are required.
+Open the address printed by Vite, usually [http://127.0.0.1:3000/](http://127.0.0.1:3000/). Records and preferences stay in browser local storage. Use **Settings → Download JSON backup** before clearing site data or switching browsers.
 
-### Reports and local data
+## Technology and verification
 
-- Open **Simulator → Reports and exports** and select equipment. Choose a period and select **Preview report**. The default summary separates operating performance from failure modes, hazards and review priorities. The full integrated investigation and specialist reports remain available in the report type selector.
-- Use **Print / Save as PDF** with A4 portrait and browser headers and footers disabled. Use **CSV** to download individual tables before display rounding.
-- Records and preferences stay in localStorage for the current browser profile and origin. Changing host or port opens a separate store. Clearing site data removes local edits.
-- Use **Settings → Download JSON backup** before resetting or moving data. Keep backups private because they are unencrypted. **Restore JSON backup** validates a version 4 file and asks before replacing all records and preferences. Reset restores the synthetic dataset and keeps preferences.
+React 19, strict TypeScript and Vite 7 power the application. React Router handles navigation, Zustand manages state and Zod validates records. The interface uses Tailwind CSS 4, Recharts, custom SVG equipment drawings, [Lucide icons](public/licenses/Lucide.txt) and locally bundled [Outfit](public/licenses/Outfit.txt).
 
-## Verification
+Run the TypeScript, ESLint, Vitest and production build checks with
 
-~~~sh
+```sh
 npm run typecheck
 npm run lint
 npm test
 npm run build
-~~~
+```
 
-Vitest covers calculations, boundary conditions, linked records, investigations, reporting and storage. Run **npm run preview** after building to inspect the production bundle locally. The [validation guide](docs/VALIDATION.md) includes reference values and browser walkthroughs.
-
-## Technology and architecture
-
-React 19 and strict TypeScript run on Vite 7 with React Router hash navigation. Tailwind CSS 4, Radix Slot, Recharts and Lucide support the interface. Zustand manages state and Zod validates records and relationships. ESLint and Vitest provide static checks and automated tests. The lockfile selects WebAssembly Rollup for Windows compatibility.
-
-Workspaces share equipment IDs. An edit passes through validation and the store before views recompute indicators. The report builder uses the same engineering functions as the workspaces. Printed pages and CSV files draw from the same report tables. See the [architecture notes](docs/ARCHITECTURE.md).
-
-### Project structure
-
-| Path | Responsibility |
-| --- | --- |
-| src/app, src/components | Configuration, navigation, shared controls, charts and SVG equipment drawings |
-| src/data, src/models, src/store | Synthetic dataset, schemas, persistence and migration |
-| src/engineering | UI-independent calculations, investigation rules and comparisons |
-| src/modules | Workspace views and editors |
-| src/reports | Report tables and export utilities |
-| src/tests | Vitest suites |
-| docs | Specification, methodology, data model, validation and development history |
-| public/licenses | Notices bundled with the application |
-
-Outfit is bundled locally through Fontsource under the [SIL Open Font License 1.1](public/licenses/Outfit.txt). Lucide icons carry [ISC and MIT notices](public/licenses/Lucide.txt). Equipment illustrations are drawn in [React SVG components](src/components/visual/Equipment.tsx).
-
-## Screenshots from the original design
-
-The [portfolio gallery](docs/screenshots/) is reserved for a separate screenshot session.
+[Architecture](docs/ARCHITECTURE.md) · [Validation guide](docs/VALIDATION.md)
