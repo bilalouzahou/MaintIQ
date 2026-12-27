@@ -8,9 +8,9 @@ test.each([
   ["/energy", "Monthly consumption"],
   ["/studio", "Condition-based"],
   ["/studio", "Baseline MTBF"],
-  ["/reliability", "Risk ·"],
+  ["/reliability", "Initial RPN → reassessed RPN"],
   ["/energy", "Power reduction"],
-  ["/studio?mode=reports", "Report type"],
+  ["/studio?mode=reports", "Reports and exports"],
 ])("Focused view %s renders stored data", (path, label) => {
   const html = renderToStaticMarkup(
     <MemoryRouter initialEntries={[path]}>
@@ -18,9 +18,14 @@ test.each([
     </MemoryRouter>,
   );
   expect(html).toContain(label);
-  if (path.includes("mode=reports")) {
-    expect(html).toContain("Preview report");
-    expect(html).toContain("Engineering summary");
+  if (path === "/reliability") {
+    expect(html).not.toContain("Occupational hazards");
+    expect(html).toContain("Review severity 9–10 first");
+  }
+  if (path.startsWith("/studio")) {
+    expect(html).toContain("Model assumptions and historical comparison");
+    expect(html).toContain("Reports and exports");
+    expect(html).not.toMatch(/<details[^>]* open/);
     expect(html).not.toContain("Executive summary");
   }
   if (path === "/studio") expect(html).not.toContain("Power reduction");

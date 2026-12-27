@@ -1,12 +1,7 @@
 import { Compare } from "../../components/visual/Instruments";
 import { processAssets } from "../../app/navigation";
 import { ProcessFilter } from "./ProcessFilter";
-import {
-  priority,
-  recommendation,
-  verified,
-  score,
-} from "../../engineering/safety";
+import { priority, recommendation, verified } from "../../engineering/safety";
 import {
   ResponsiveContainer,
   BarChart,
@@ -225,33 +220,6 @@ function Analysis({
             );
           })}
         </div>
-      </article>
-      <article>
-        <details>
-          <summary>Occupational hazards · likelihood × severity</summary>
-          {d.hazards
-            .filter((h) => assets.some((a) => a.id === h.assetId))
-            .map((h) => (
-              <section key={h.id}>
-                <h3>
-                  {tag(h.assetId)} · {h.description}
-                </h3>
-                {d.risks
-                  .filter((r) => r.hazardId === h.id)
-                  .map((r) => (
-                    <p
-                      key={r.id}
-                      title="Likelihood × severity. Ordinal scores do not measure accident probability."
-                    >
-                      Risk · {r.likelihood} × {r.severity} = {score(r)} →{" "}
-                      {r.residual.likelihood} × {r.residual.severity} ={" "}
-                      {score(r.residual)} ·{" "}
-                      {h.status === "Verified" ? "verified" : "proposed"}
-                    </p>
-                  ))}
-              </section>
-            ))}
-        </details>
       </article>
     </>
   );

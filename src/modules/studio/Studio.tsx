@@ -301,11 +301,8 @@ function ExportPanel() {
   );
 }
 export function Studio() {
-  const [params] = useSearchParams();
   const pump = useStore((s) => s.data.assets.find((a) => a.id === "PMP-001"));
-  const [open, toggle] = useState(
-    params.get("mode") === "reports" || params.get("tab") === "5",
-  );
+  const [open, toggle] = useState(false);
   return (
     <div className="desk studio">
       <div className="toolbar">
