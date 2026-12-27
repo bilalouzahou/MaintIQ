@@ -954,3 +954,20 @@
     padding: 12px;
   }
 }
+
+.pump-history {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+.pump-history .compare {
+  padding: 0;
+}
+.pump-history .compare > div {
+  margin-top: 5px;
+  font-size: var(--body-size);
+}
+.pump-history .compare b {
+  min-width: 10ch;
+  text-align: right;
+}

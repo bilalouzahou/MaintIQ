@@ -18,12 +18,18 @@ test.each([
     </MemoryRouter>,
   );
   expect(html).toContain(label);
+  if (path === "/energy") {
+    expect(html.match(/Saved plan estimate/g)).toHaveLength(2);
+    expect(html).toContain("<details><summary>Compare all loads");
+  }
   if (path === "/reliability") {
     expect(html).not.toContain("Occupational hazards");
     expect(html).toContain("Review severity 9–10 first");
   }
   if (path.startsWith("/studio")) {
-    expect(html).toContain("Model assumptions and historical comparison");
+    expect(html).toContain("Simulated pump history");
+    expect(html.match(/Before · Jan–Jun → After · Jul–Dec/g)).toHaveLength(4);
+    expect(html).toContain("Model assumptions, formulas and limitations");
     expect(html).toContain("Reports and exports");
     expect(html).not.toMatch(/<details[^>]* open/);
     expect(html).not.toContain("Executive summary");

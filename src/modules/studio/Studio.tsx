@@ -11,14 +11,14 @@ import {
 } from "recharts";
 import { processAssets } from "../../app/navigation";
 import { useStore } from "../../store";
-import { Focus } from "../../components/visual/Instruments";
+import { Focus, Compare } from "../../components/visual/Instruments";
 import {
   Parameter,
   Pair,
   Legend,
 } from "../../components/visual/SimulationTools";
 import { simulateDuty } from "../../engineering/simulation";
-import { pumpStudy, readings } from "../../engineering/reliability";
+import { readings } from "../../engineering/reliability";
 import { investigate } from "../../engineering/studio";
 import { Filter, value } from "../workstation/Shared";
 import { Reports } from "./Reports";
@@ -27,8 +27,8 @@ import type { Asset } from "../../models";
 const strategies = ["Corrective", "Preventive", "Condition-based"];
 function Pump({ pump }: { pump: Asset }) {
   const { data, settings } = useStore();
-  const [first, second] = pumpStudy(data);
   const x = investigate(data, settings, pump, 12);
+  const [first, second] = x.halves;
   const [baseline, change] = useState({
     mtbf: first.mtbf ?? NaN,
     mttr: first.mttr ?? NaN,
@@ -232,37 +232,61 @@ function Pump({ pump }: { pump: Asset }) {
         </article>
       </div>
       <article>
+        <h2>Simulated pump history · 2025</h2>
+        {x.comparable ? (
+          <div className="pump-history">
+            {(
+              [
+                ["mtbf", "MTBF", "h"],
+                ["mttr", "MTTR", "h"],
+                ["vibration", "Mean vibration", "mm/s"],
+                ["availability", "Observed availability", "%"],
+              ] as const
+            ).map(([key, label, unit]) => {
+              const before = first[key],
+                after = second[key];
+              return (
+                <section key={key}>
+                  <h3>{label}</h3>
+                  {before === null || after === null ? (
+                    <p>Comparison unavailable</p>
+                  ) : (
+                    <Compare
+                      label="Before · Jan–Jun → After · Jul–Dec"
+                      before={before}
+                      after={after}
+                      unit={unit}
+                      maximum={key === "availability" ? 100 : 0}
+                    />
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        ) : (
+          <p>Comparable half-year records unavailable.</p>
+        )}
+      </article>
+      <article>
         <details>
-          <summary>Model assumptions and historical comparison</summary>
+          <summary>Model assumptions, formulas and limitations</summary>
           <p>
-            Compare vibration and failures at equivalent duty before adopting a
-            strategy. Scheduled time includes operation and active corrective
-            repair. Inherent availability = MTBF ÷ (MTBF + MTTR). Repair
-            downtime = scheduled hours × unavailable fraction. Excludes planned
-            stops and logistics delays.
+            Scheduled hours include operation and active repair. Planned stops
+            and logistics delays are excluded.
+          </p>
+          <p>
+            Inherent availability = MTBF ÷ (MTBF + MTTR). Annual repair downtime
+            = scheduled hours × (1 − availability as a fraction).
           </p>
           <p>
             First-year net benefit = avoided repair hours × hourly loss −
-            incremental intervention cost. Equal production duty assumed. The
-            example compares no change with modest and larger assumed gains at
-            increasing cost. These are sensitivity tests without measured
-            effectiveness data.
+            intervention cost.
           </p>
-          {x.comparable ? (
-            <>
-              {[first, second].map((r) => (
-                <p key={r.period}>
-                  {r.period} · MTBF {value(r.mtbf, "h")} · MTTR{" "}
-                  {value(r.mttr, "h")} · Mean vibration{" "}
-                  {value(r.vibration, "mm/s")} · Observed availability{" "}
-                  {value(r.availability, "%")}
-                </p>
-              ))}
-              <p>Equal exposure does not establish causation.</p>
-            </>
-          ) : (
-            <p>Comparable half-year records unavailable.</p>
-          )}
+          <p>
+            Historical observed availability uses operating hours ÷ (operating
+            hours + recorded downtime). Equal exposure does not establish
+            causation. Hypothetical gains assume equivalent duty.
+          </p>
         </details>
       </article>
     </>

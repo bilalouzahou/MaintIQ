@@ -106,15 +106,18 @@ export function Energy() {
           Largest load<b>{t.kWh ? tag(equipment[0].id) : "—"}</b>
         </div>
         <div>
-          Saved plans · energy<b>{consumption(p.kWh, true)}</b>
+          Energy savings
+          <br />
+          Saved plan estimate<b>{consumption(p.kWh, true)}</b>
         </div>
         <div>
-          Saved plans · net<b>{value(p.net, "€/year")}</b>
+          Net savings
+          <br />
+          Saved plan estimate<b>{value(p.net, "€/year")}</b>
         </div>
       </div>
       <small title="Input × load × hours. Savings use the highest positive net proposal per asset with reduced energy.">
-        {rows.length}/{assets.length * period.length} monthly logs · saved plans
-        use annual estimates
+        {rows.length}/{assets.length * period.length} monthly logs
       </small>
       {target && <EnergyTrial key={target.id} id={target.id} />}
       <div className="charts">
